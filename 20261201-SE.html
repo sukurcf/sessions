@@ -1,0 +1,613 @@
+<!doctype html>
+<!-- GitHub Universe 2026 booth edition. A trail map release connects sixteen independent
+     demonstrations. Each chapter follows a request, change, or decision across four
+     ten-second scenes. The simulated workflows and playback controls use one clock. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A silent, illustrated booth tour of GitHub Copilot and the platform and security features featured at GitHub Universe 2026.">
+<title>GitHub Universe 2026 · Copilot field guide</title>
+<style>
+:root{--ink:#f0f6fc;--soft:#bac5cb;--dim:#94a3ac;--line:#36434a;--bg:#0d1117;--accent:#b4ed80;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink)}button,select{font:inherit;color:inherit}button,select,a{touch-action:manipulation}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.deck{width:100%;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(10px,2.1vh,28px);padding:clamp(14px,3.8vh,64px) clamp(18px,3.8vw,95px) clamp(12px,2.7vh,46px);background:radial-gradient(ellipse at 82% 43%,#1b242c 0,transparent 58%),var(--bg)}
+header,footer,.brand,.transport,.running,.part,.plate,.meta{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:clamp(10px,1.8vh,25px)}
+.brand{gap:.65em;font-size:clamp(17px,1.65vw,40px);letter-spacing:-.04em;white-space:nowrap}.brand strong{font-weight:750}.brand svg{width:1.75em;height:1.75em;flex:none}.brand .guide{margin-left:.5em;border-left:1px solid var(--line);padding-left:1em;font-size:.7em;letter-spacing:0;color:var(--soft)}
+.running,.part,.plate,.meta,.step-index{font-family:var(--mono);letter-spacing:.065em;text-transform:uppercase;font-size:clamp(11px,.94vw,21px)}
+.running{gap:.8em;color:var(--soft)}.light{width:.68em;height:.68em;border-radius:50%;background:var(--accent)}.paused .light{background:transparent;outline:1.5px solid var(--accent)}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);grid-template-rows:1fr 1fr;grid-template-areas:"lead figure" "beat figure";column-gap:clamp(16px,2.4vw,70px)}
+.lead{grid-area:lead;align-self:end}.part{color:var(--accent);gap:.8em;font-weight:650}.part::before{content:"";width:2.4em;height:2px;background:currentColor}h1,h2,p,figure{margin:0}
+h1{font-size:clamp(36px,min(5.05vw,9.3vh),140px);line-height:1.02;letter-spacing:-.045em;text-wrap:balance;margin:.27em 0 .22em;max-width:16ch}
+.summary{font-size:clamp(18px,min(1.9vw,3.55vh),54px);line-height:1.3;color:var(--soft);max-width:34ch;text-wrap:pretty}
+.beat{grid-area:beat;align-self:start;margin-top:clamp(15px,3.8vh,68px);padding-top:clamp(12px,2.5vh,38px);border-top:1px solid var(--line);max-width:96%}
+.step-index{display:flex;align-items:center;gap:1em;color:var(--accent)}.ticks{display:flex;gap:4px}.ticks i{display:block;width:1.6em;height:3px;background:var(--line)}.ticks i.on{background:var(--accent)}
+h2{font-size:clamp(21px,min(2.6vw,4.7vh),72px);line-height:1.12;letter-spacing:-.033em;margin:.42em 0 .22em;text-wrap:balance}
+.caption{font-size:clamp(17px,min(1.65vw,3.1vh),48px);line-height:1.36;max-width:38ch;text-wrap:pretty;color:#cbd5da}
+figure{grid-area:figure;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-self:center;width:100%;height:min(100%,41vw);border-block:1px solid var(--line);background:#10171e}
+.plate{justify-content:space-between;gap:12px;padding:1.05em .7em 0;color:var(--dim);font-size:clamp(10px,.87vw,19px)}.plate b{color:var(--soft);font-weight:550}
+#drawing{height:100%;width:100%;display:block;min-height:0}
+figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1em;border-top:1px solid var(--line);padding:clamp(8px,1.55vh,24px) .6em;min-height:3.6em}.signal{width:1.8em;height:1.8em;border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);font:clamp(14px,1.45vw,32px) var(--mono)}.readout{min-width:0}.meta{font-size:clamp(10px,.82vw,18px);color:var(--dim);margin-bottom:.28em}.value{font:600 clamp(14px,min(1.65vw,3.1vh),42px)/1.22 var(--mono);color:var(--ink);overflow-wrap:anywhere;letter-spacing:-.034em}
+footer{gap:clamp(10px,2vw,40px);border-top:1px solid var(--line);padding-top:clamp(9px,1.7vh,22px);justify-content:space-between}.ledger{min-width:0;flex:1;max-width:68%}.track{height:4px;display:flex;gap:3px}.track span{height:100%;flex:1;background:#33404a;position:relative}.track span.done{background:var(--soft)}.track .current::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--fill,0))}
+.below{display:flex;align-items:baseline;gap:1.15em;margin-top:.58em;color:var(--dim);font-size:clamp(11px,1vw,22px)}.below strong{color:var(--ink);font:600 1em var(--mono)}a{color:var(--soft);text-underline-offset:.2em}a:hover{color:var(--accent)}.next{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.transport{gap:4px;flex-shrink:0}.transport button,.picker{display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:5px;width:clamp(33px,2.6vw,55px);height:clamp(33px,2.6vw,55px);position:relative;cursor:pointer}.transport button:hover,.picker:hover{background:#273139;border-color:var(--soft)}.transport .play{color:var(--bg);background:var(--accent);border-color:var(--accent)}.transport .play:hover{background:var(--ink)}
+.transport svg{width:52%;height:52%;pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.picker select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.picker:focus-within{outline:2px solid var(--accent)}select option,select optgroup{background:#151b23;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.notice{position:fixed;bottom:10%;right:4%;background:#212830;border:1px solid var(--line);padding:.6em 1em;border-radius:5px}.notice:empty{display:none}
+@media(max-aspect-ratio:1/1){.deck{padding:clamp(10px,2vh,28px) 5vw;gap:1.2vh}main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"lead" "figure" "beat";row-gap:1.25vh}.lead,.beat{align-self:stretch}.part{font-size:clamp(10px,1.6vh,19px)}h1{font-size:clamp(28px,min(7.7vw,5.9vh),78px);max-width:none;margin:.13em 0}.summary,.caption{font-size:clamp(14px,min(3.75vw,2.45vh),32px);max-width:none}.beat{margin:0;max-width:none;padding-top:.7vh}h2{font-size:clamp(19px,3.35vh,44px);margin:.18em 0}.step-index{font-size:clamp(10px,1.5vh,17px)}figure{align-self:stretch;height:100%}.plate{padding-top:.6em}.brand .guide{display:none}.below{gap:.7em}.next{display:none}figcaption{min-height:0;padding:.6vh .4em}.value{font-size:clamp(12px,3.5vw,25px)}footer{gap:9px}.track{gap:2px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.deck{padding:7px 2vw;gap:6px}header,footer{padding:4px 0}.brand{font-size:14px}.lead{align-self:center}.beat{margin-top:0;padding-top:6px;align-self:center}h1{font-size:min(4.5vw,8.4vh)}h2{font-size:min(2.9vw,5.6vh)}.summary,.caption{font-size:min(2.2vw,4.2vh)}.part,.step-index,.plate,.meta{font-size:9px}figcaption{padding:4px;min-height:0}.transport button,.picker{width:28px;height:28px}}
+@media(max-height:650px) and (max-aspect-ratio:1/1){.deck{padding:6px 3vw;gap:5px}header,footer{padding:4px 0}main{row-gap:4px}.brand{font-size:15px}.plate,.meta{font-size:9px}figcaption{padding:3px}.summary,.caption{line-height:1.2}}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="21" cy="21" rx="18" ry="7" transform="rotate(-32 21 21)"/><ellipse cx="21" cy="21" rx="18" ry="7" transform="rotate(32 21 21)"/><ellipse cx="21" cy="21" rx="7" ry="18"/></g><circle cx="21" cy="21" r="3" fill="var(--accent)"/></svg><span><strong>GitHub</strong> Universe ’26</span><span class="guide">Copilot field guide</span></div>
+    <div class="running"><span class="light"></span><span id="state">Booth loop</span></div>
+  </header>
+  <main>
+    <div class="lead"><div class="part" id="family"></div><h1 id="topic"></h1><p class="summary" id="summary"></p></div>
+    <figure aria-labelledby="surface" aria-describedby="caption output"><div class="plate"><b id="surface"></b><span>Simulated workflow</span></div>
+      <svg id="drawing" viewBox="0 0 640 400" aria-hidden="true"></svg>
+      <figcaption><span class="signal" aria-hidden="true">&gt;_</span><div class="readout"><div class="meta" id="read-label"></div><div class="value" id="output"></div></div></figcaption>
+    </figure>
+    <div class="beat"><div class="step-index"><span id="step"></span><span class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><h2 id="action"></h2><p class="caption" id="caption"></p></div>
+  </main>
+  <footer>
+    <div class="ledger"><div class="track" id="track" aria-hidden="true"></div><div class="below"><strong id="count"></strong><span class="next" id="next"></span><a id="source" target="_blank" rel="noopener noreferrer">Source</a><a href="https://github.com/events/universe/recap" target="_blank" rel="noopener noreferrer">Recap</a></div></div>
+    <nav class="transport" aria-label="Playback controls">
+      <label class="picker" title="Choose a topic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></svg><select id="menu" aria-label="Choose a topic"></select></label>
+      <button id="back" title="Previous topic (Left arrow)" aria-label="Previous topic"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="play" class="play" title="Pause (Space)" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+      <button id="forward" title="Next topic (Right arrow)" aria-label="Next topic"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="full" title="Full screen (F)" aria-label="Enter full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </nav>
+  </footer>
+  <span id="notice" role="status" class="notice"></span>
+</div>
+<noscript>This booth presentation needs JavaScript. Enable it and open the file again.</noscript>
+<script>
+(()=>{
+"use strict";
+const docs="https://docs.github.com/en/", blog="https://github.blog/";
+const keynote=blog+"news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/";
+const groups=[
+  ["GitHub Copilot","#b4ed80"],["GitHub platform","#c0afff"],["GitHub security","#ffb78b"]
+];
+// Each beat supplies a caption and the matching state of the sample release.
+const topics=[
+ {id:"app",g:0,title:"GitHub Copilot app",intro:"Direct an agent, inspect its work, and decide what ships from one app.",surface:"Offline map report",label:"Trail Atlas / session",url:keynote,beats:[
+  ["Start with an issue","A hiker loses the map when the signal drops. Give Copilot that problem, not a list of files to edit.","Issue 42 · Maps go blank offline"],
+  ["Set the boundary","Ask for saved trail maps. Tell the agent to leave the online map unchanged.","Plan · Save selected maps only"],
+  ["Inspect the change","Open the diff beside the session. Check what happens when the device has no signal.","Diff · Read the saved map first"],
+  ["Make the decision","Ask for an offline test before you approve the change. The agent does the work; you decide whether it is ready.","Follow-up · Test airplane mode"]]},
+ {id:"fusion",g:0,title:"Copilot Fusion",intro:"Choose an effort level. Fusion decides which model or models the task needs.",surface:"Cache design",label:"Example route / critique",url:docs+"copilot/concepts/models/copilot-fusion",beats:[
+  ["Choose the effort","Standard uses one model. High and Max can spend more time and AI credits on a harder task.","Standard  /  High  /  Max"],
+  ["Route the request","Ask how to handle an interrupted map download. In this example, Fusion selects a critique rather than a single-model answer.","Request · Compare two cache designs"],
+  ["Check the draft","One model drafts a design. Other models examine it independently. One spots a risk: a partial map could replace a good one.","Draft → independent critiques"],
+  ["Return one answer","The original model revises its draft with the feedback. You get one design to inspect, not a pile of model replies.","Revision · Keep the last complete map"]]},
+ {id:"project",g:0,title:"Copilot Projects",intro:"Give Copilot one goal that spans repositories. Track the sessions and decisions together.",surface:"Cross-repository work",label:"Trail Atlas / project · public preview",url:docs+"copilot/how-tos/github-copilot-app/working-with-projects",beats:[
+  ["Define the goal","In the Copilot app, create a project for offline maps. Add the mobile app and map service repositories.","Goal · Make saved trails work offline"],
+  ["Split the work","One session changes the phone cache. Another adds a map version to the service. They can work at the same time.","mobile / cache     api / versions"],
+  ["Resolve a question","The mobile session needs a decision. Open it from the project overview and specify when an old map may be replaced.","Needs input · Keep the old map?"],
+  ["Inspect both results","Return to the project to inspect each change. The shared goal stays visible even though the work lives in two repositories.","Decision · Replace after a full download"]]},
+ {id:"continuity",g:0,title:"Session continuity",intro:"Change devices without starting the task again. The same agent keeps working in its cloud sandbox.",surface:"Cloud session",label:"Same cloud session / map-cache",url:docs+"copilot/how-tos/copilot-on-github/use-copilot-agents/manage-and-track-agents#continue-a-session-from-another-client",beats:[
+  ["Start in the app","Start a cloud sandbox session for the cache fix. The session files and work stay in the cloud, not on this laptop.","Copilot app · Start map-cache"],
+  ["Steer from a phone","Open that session in GitHub Mobile. Ask the agent to include a test for a lost network connection.","GitHub Mobile · Add an offline test"],
+  ["Inspect at your desk","Open the same session in VS Code. Read the updated work without copying files or repeating the request.","VS Code · Inspect the test"],
+  ["Return to the session","Resume the cloud session in Copilot CLI. The device changes; the conversation and files do not.","Copilot CLI · Same history and files"]]},
+ {id:"connector",g:0,title:"Copilot connectors",intro:"Give Copilot access to a service your team already uses. Set it up once for supported surfaces.",surface:"Team context",label:"Connected context · public preview",url:docs+"copilot/concepts/customizations/copilot-connectors",beats:[
+  ["Choose a service","The team agreed on offline behavior in Slack. Select the verified Slack connector in Copilot customization.","Context needed · Offline map decision"],
+  ["Approve access","Sign in and approve access to the service. GitHub manages the connection; the service still controls what you can read.","Slack · Authorized account"],
+  ["Ask for the decision","In a supported Copilot session, ask for the relevant discussion. The connector can bring the thread into the task.","Thread · Keep saved maps available"],
+  ["Use it at your desk","Use the connected service from the app, CLI, or VS Code where supported. No second connector setup is needed.","One connection · Multiple surfaces"]]},
+ {id:"automation",g:0,title:"Copilot automations",intro:"Save a recurring task. Run it on demand, on a schedule, or after a repository event.",surface:"Issue triage",label:"Cloud automation / issue triage",url:docs+"copilot/how-tos/github-copilot-app/using-automations",beats:[
+  ["Write the task once","Create a cloud automation that checks new map reports. Tell it to find the device, map version, and offline steps.","Task · Triage offline map reports"],
+  ["Choose the trigger","Use an issue-opened event for this task. A daily schedule would suit a morning summary instead.","Trigger · Issue opened"],
+  ["Limit its actions","Allow GitHub writes only on the triggering issue. Here the automation asks the reporter for the missing map version.","Issue 42 · Which map version?"],
+  ["Improve the next run","An automation group can suggest better instructions from earlier results. Review a proposal before it changes the workflow.","Proposal · Ask for the OS version too"]]},
+ {id:"review",g:0,title:"Code review Max",intro:"Ask Copilot for a deeper pull request review when the cost of a missed defect is high.",surface:"Change review",label:"Pull request / Max review · public preview",url:blog+"changelog/2026-10-28-copilot-code-review-merge-with-confidence-with-max-and-approvals/",beats:[
+  ["Select Max","Request Max from the pull request’s Reviewers section. Lite and Balanced are alternatives for routine changes.","Review effort · Max"],
+  ["Inspect independently","Several review agents examine the same change. Here one follows the download path; another checks what happens if it stops.","Change · Replace an offline map"],
+  ["Combine the findings","An agent reconciles findings and checks disagreements. Two comments about the same partial file become one finding.","Finding · A partial file can replace the map"],
+  ["Act on the review","Check the finding, fix the replacement step, and test it. Max takes more time and credits; it does not replace your judgment.","Fix · Replace only after verification"]]},
+ {id:"artifact",g:1,title:"Issue artifacts",intro:"Keep the plan and the evidence on the issue, where the next contributor can find them.",surface:"Planning history",label:"Issue 42 / artifacts · public preview",url:docs+"issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues",beats:[
+  ["Open the issue","A long comment thread hides the original design. Open the issue’s Artifacts section to give the plan a named home.","Issue 42 · Offline maps"],
+  ["Attach the plan","Ask Copilot to attach a plan with the download steps and acceptance criteria. You can also write a Markdown artifact on GitHub.com.","Plan · Offline map storage"],
+  ["Keep the evidence","Add a named link to the field report or attach research notes. Readers can find the evidence without searching the discussion.","Evidence · Field test notes"],
+  ["Update in place","Revise the original artifact when the design changes. The issue keeps its link and a history of the revisions.","Plan v2 · Keep the last complete map"]]},
+ {id:"stack",g:1,title:"Stacked pull requests",intro:"Split one large change into dependent pull requests. Give each reviewer a small diff.",surface:"Dependent changes",label:"One dependency chain / three pull requests",url:docs+"pull-requests/get-started/about-stacked-prs",beats:[
+  ["Start at the base","Put the storage change in the first pull request. Its branch targets main and can be reviewed on its own.","storage → main"],
+  ["Add the next layer","The download code uses that storage. Target the storage branch, not main, so the second diff shows only the downloader.","download → storage"],
+  ["Review one layer","Put the offline button on top of the downloader. Review its interface without reading the storage changes again.","button → download"],
+  ["Merge the stack","When the required reviews and checks pass, merge the stack. The dependencies keep the layers in the correct order.","main ← storage ← download ← button"]]},
+ {id:"media",g:1,title:"GitHub CLI attachments",intro:"Show the failure where you report it. Attach local images and videos from the terminal.",surface:"Field evidence",label:"GitHub CLI / example command",url:docs+"github-cli/github-cli/attaching-files-with-github-cli",beats:[
+  ["Capture the evidence","Take a screenshot of the blank map and record the offline test. Use files that are safe to share with the repository.","blank.png     offline.mp4"],
+  ["Choose the comment","Use GitHub CLI from an account with push access. Target the issue where the team is tracking the problem.","gh issue comment 42"],
+  ["Attach both files","Repeat the attach flag, once for each file. GitHub CLI uploads the media and adds the URLs to the comment.","--attach blank.png --attach offline.mp4"],
+  ["Inspect the result","The image and video appear inline on the issue. A reviewer can see the failure without reproducing it first.","Issue 42 · Screenshot + recording"]]},
+ {id:"inbox",g:1,title:"Pull request inbox",intro:"Find work that needs your attention before you open a single diff.",surface:"Review queue",label:"GitHub.com / generally available since July",url:blog+"changelog/2026-07-09-new-pull-requests-dashboard-is-now-generally-available/",beats:[
+  ["Open the inbox","Go to the pull requests dashboard on GitHub.com. The inbox groups work by what you need to do next.","Inbox · Requested / Needs fixes / Ready"],
+  ["Narrow the list","Filter to the trail map repository. A review request for the offline button no longer competes with unrelated work.","Repository · trail-atlas/mobile"],
+  ["Find the blocker","The download change has a failing check. Open it to see which test needs attention before the stack can ship.","Needs fixes · Interrupted download test"],
+  ["Choose the next action","Return to the inbox after the fix. Pick up the requested review instead of opening every pull request again.","Review requested · Offline button"]]},
+ {id:"security",g:2,title:"Security canvas",intro:"Inspect local changes and repository code scanning alerts beside your code in the Copilot app.",surface:"Local finding",label:"GitHub security extension · public preview",url:docs+"copilot/how-tos/github-copilot-app/view-and-fix-security-alerts",beats:[
+  ["Open the canvas","Install the GitHub security extension. Open Security in the repository session that contains your map changes.","Copilot app · Security"],
+  ["Choose the evidence","Review local changes before a pull request. Or load existing code scanning alerts if scanning is on and you have access.","Local change · Map file reader"],
+  ["Ask for an explanation","Select a finding and ask Copilot to explain it. Inspect the affected line before you ask for a fix.","Finding · Missing file path check"],
+  ["Review the fix","Inspect the proposed change and recheck it. A suggested patch is not evidence that the finding is gone.","Review · Is the file path now checked?"]]},
+ {id:"scan",g:2,title:"AI Scan",intro:"Extend code scanning beyond CodeQL. Repository scans and pull request scans have different coverage.",surface:"Scan scope",label:"Repository scan: preview / PR scan: generally available",url:docs+"code-security/concepts/code-scanning/ai-scan",beats:[
+  ["Scan the default branch","Run an on-demand repository scan to look for issues in any language, including those CodeQL already analyzes.","Repository scan · Default branch"],
+  ["Build a backlog","Findings appear as code scanning alerts. Inspect the affected files and choose which findings need work first.","Alert backlog · Map import service"],
+  ["Check incoming changes","Enable pull request scanning for eligible changes in selected languages outside CodeQL coverage. Its findings advise reviewers; they do not block a merge.","Pull request scan · Selected languages"],
+  ["Assign a fix","Assign a finding to Copilot for a proposed fix. Inspect and test the change before you merge it.","Pull request · Fix ready for review"]]},
+ {id:"push",g:2,title:"AI push protection",intro:"Stop a push when AI detects an unstructured secret, such as a password without a standard prefix.",surface:"Secret detection",label:"GitHub Secret Protection · public preview",url:docs+"code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-ai-push-protection",beats:[
+  ["Enable the checks","Enable push protection and AI secret detection, then enable push protection for AI-detected secrets.","Repository settings · Protection enabled"],
+  ["Inspect the push","A map configuration contains a password. It does not have the fixed pattern of a common API token.","Candidate change · Hidden password"],
+  ["Stop before upload completes","If AI identifies the secret, push protection blocks the push. The developer can fix it before it enters the repository.","Push blocked · Remove the secret"],
+  ["Correct the commits","Remove the password from the affected commits. Read it from a secret store instead, then push the corrected work.","Corrected push · Secret reference only"]]},
+ {id:"firewall",g:2,title:"Package firewall",intro:"Check npm downloads against enterprise policy before an agent, runner, or workstation installs them.",surface:"Dependency policy",label:"Enterprise Cloud / npm · public preview",url:docs+"code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/protecting-endpoints-with-package-firewall",beats:[
+  ["Set the policy","Configure the enterprise package firewall. For example, block packages with a known malware advisory.","Rule · Block known malware"],
+  ["Route the request","Configure an endpoint to get npm packages through the firewall. The agent requests a map helper package.","Agent → firewall → registry"],
+  ["Check this version","The firewall checks the download against policy. In this example the requested version has a malware advisory.","Policy match · Download denied"],
+  ["Use an allowed version","Investigate the denial and select a suitable alternative. Only a download that meets policy passes this gate.","Alternative · Meets download policy"]]},
+ {id:"reach",g:2,title:"Reachability analysis",intro:"Use call paths to prioritize Dependabot alerts. An installed package is not proof that your app calls its vulnerable code.",surface:"Call-path evidence",label:"Dependabot / Enterprise Cloud · public preview",url:docs+"code-security/concepts/supply-chain-security/about-reachability-analysis-for-dependabot-alerts",beats:[
+  ["Start with an alert","A dependency in the map app has a vulnerable function. Check the alert for reachability evidence.","Dependency present · tile decoder"],
+  ["Trace the call path","For supported JavaScript and TypeScript projects, static analysis looks for calls from your code to the affected function.","loadMap → decodeTile → affected function"],
+  ["Prioritize the fix","Here a path exists. Use the reachable verdict with severity and other signals to move the update up the queue.","Verdict · Reachable"],
+  ["Read the verdict","If analysis cannot rule out a path, treat it as potentially reachable. Even an unreachable verdict is not a reason to close an alert on its own.","Potentially reachable · Investigate"]]}
+];
+// The stage is a flat, sample product view. Scene time is in seconds; no
+// independent CSS or SVG clock can keep running after the operator presses Pause.
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const C={bg:"#0d141c",panel:"#18232e",field:"#0a1017",edge:"#384957",txt:"#f0f6fc",muted:"#b2c2ce",blue:"#79c0ff",green:"#a0ecaa",violet:"#cbb1ff",amber:"#ffcb81",red:"#ffa59b",cyan:"#80dfda"};
+const mono="ui-monospace,Menlo,Consolas,monospace",ui="system-ui,-apple-system,Segoe UI,sans-serif";
+const R=(x,y,w,h,fill=C.panel,stroke="none",r=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const T=(x,y,s,size=18,color=C.txt,weight=530,font=ui,anchor="start")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-family="${font}" font-size="${size}" font-weight="${weight}" xml:space="preserve">${esc(s)}</text>`;
+const code=(x,y,s,n=18,c=C.txt)=>T(x,y,s,n,c,520,mono);
+const title=s=>T(32,100,s,26,C.txt,680);
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const pth=(d,c,w=2,more="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const line=(x,y,x2,y2,c=C.edge,w=1)=>pth(`M${x} ${y}L${x2} ${y2}`,c,w);
+const G=(x,y,s)=>`<g transform="translate(${x} ${y})">${s}</g>`;
+const icons={
+  issue:"M0-9a9 9 0 1 1-.01 0 M0-.8a.8.8 0 1 1-.01 0",pr:"M-6-5v10 M6 6V-1q0-5-6-5m3-3-3 3 3 3 M-6-9a2 2 0 1 1-.01 0 M-6 5a2 2 0 1 1-.01 0 M6 5a2 2 0 1 1-.01 0",
+  file:"M-7-10H2l5 5v15H-7z M2-10v6h5 M-3 1h6 M-3 5h6",check:"m-8 0 5 5 11-11",cross:"m-6-6 12 12 M6-6-6 6",shield:"M0-10l8 3v6q0 7-8 11-8-4-8-11v-6z",
+  terminal:"m-8-5 5 5-5 5 M0 6h8",repo:"M-8-8q0-2 2-2H8V8H-6q-2 0-2-2z M-8 5h16 M-3-10v9l2-2 2 2v-9",
+  chat:"M-9-8H9V5H-2l-5 5V5h-2z",link:"M-3 3l6-6 M0-5l3-3a4 4 0 0 1 6 6L5 2 M-1 6l-3 3a4 4 0 0 1-6-6l4-4",
+  cloud:"M-7 6a5 5 0 0 1-1-10 7 7 0 0 1 13-1 5.5 5.5 0 1 1 1 11z",clock:"M0-9a9 9 0 1 1-.01 0 M0-6v7l4 2",
+  diff:"M-9-8H9V8H-9z M-5-3h5 M2 3h5 M4.5 .5v5",search:"M-2-8a6 6 0 1 1-.01 0 M3 3l6 6",mobile:"M-5-10H5v20H-5z M-2 7h4",
+  video:"M-9-6H3V6H-9z M3-2l6-4V6L3 2",image:"M-9-7H9V7H-9z M-7 4l4-5 4 4 3-3 4 5",folder:"M-9-6h7l2 3h9v11H-9z",
+  warn:"M0-10 10 8h-20z M0-3v5 M0 5v.1",branch:"M-6-7v14 M6-7v2q0 7-12 7 M-6-9a2 2 0 1 1-.01 0 M6-9a2 2 0 1 1-.01 0",
+  layers:"m-9-4 9-5 9 5-9 5z M-9 1l9 5 9-5 M-9 5l9 5 9-5"
+};
+const I=(x,y,k,color=C.blue,size=20)=>`<g transform="translate(${x} ${y}) scale(${size/22})">${pth(icons[k],color,1.8)}</g>`;
+const Tag=(x,y,s,c=C.blue)=>{const w=18+s.length*8.15;return R(x,y,w,24,C.bg,c,12)+T(x+w/2,y+16.5,s,13,c,650,mono,"middle")};
+const button=(x,y,w,s,c=C.blue)=>R(x,y,w,34,C.panel,c,6)+T(x+w/2,y+23,s,16,c,650,ui,"middle");
+const over=(s,a=0,b=a+.55,dx=0,dy=8)=>`<g data-in="${a},${b},${dx},${dy}">${s}</g>`;
+const out=(s,a,b=a+.45)=>`<g data-out="${a},${b}">${s}</g>`;
+const shift=(s,a,b,dx,dy)=>`<g data-shift="${a},${b},${dx},${dy}">${s}</g>`;
+const type=(x,y,s,a,b,n=19,c=C.txt,font=mono)=>`<g data-type="${a},${b}">${T(x,y,s,n,c,540,font)}</g>`;
+const stroke=(d,c,a,b,w=3)=>`<g data-stroke="${a},${b}">${pth(d,c,w,'pathLength="1" stroke-dasharray="1 1"')}</g>`;
+const fillBar=(x,y,w,h,c,a,b)=>R(x,y,w,h,"#2c3b48","none",h/2)+`<g transform="translate(${x} ${y})"><g data-fill="${a},${b}">${R(0,0,w,h,c,"none",h/2)}</g></g>`;
+const pointer=(x,y,X,Y,a=1,b=3)=>out(over(shift(G(x,y,`<path d="M0 0l3 21 5-6 7 7 4-4-7-7 7-3z" fill="#f3f6fc" stroke="#101822" stroke-width="1.8"/>`),a,b,X-x,Y-y),a-.45,a,0,0),b+.38,b+.68);
+const pick=(x,y,w,label,a=2,c=C.blue)=>out(button(x,y,w,label),a,a+.3)+over(button(x,y,w,"✓ "+label,c),a,a+.35,0,0);
+const row=(x,y,w,s,sub,k="file",c=C.blue)=>R(x,y,w,54,C.panel,C.edge)+I(x+24,y+27,k,c,24)+T(x+46,y+23,s,18,C.txt,650)+T(x+46,y+43,sub,14,C.muted);
+const message=(x,y,w,who,s,c=C.blue)=>R(x,y,w,62,C.panel,C.edge)+dot(x+17,y+18,4,c)+T(x+29,y+23,who,14,c,650)+T(x+15,y+48,s,17);
+const status=(s,c=C.green,k="check")=>line(32,332,608,332)+I(44,352,k,c,21)+T(64,358,s,17,c,580);
+const revealStatus=(s,c=C.green,k="check",a=7.6)=>over(status(s,c,k),a,a+1.05);
+const pane=(x,y,w,h,s)=>R(x,y,w,h,C.field,C.edge)+T(x+12,y+23,s,14,C.muted,620,mono)+line(x+1,y+33,x+w-1,y+33);
+const cmd=(s,a=.6,b=4,y=161)=>code(49,y,"$",20,C.green)+type(70,y,s,a,b,19,C.txt);
+const logLine=(s,y,a,c=C.muted,n=16)=>type(50,y,s,a,a+1.4,n,c);
+const change=(y,oldLine,newLine,t=3)=>R(34,y,572,38,"#392227")+code(46,y+25,"− "+oldLine,17,C.red)+over(R(34,y+40,572,38,"#19342c")+type(46,y+65,"+ "+newLine,t+.15,t+3.2,17,C.green),t,t+.4);
+const checkmark=(x,y,a,c=C.green)=>stroke(`M${x} ${y}l5 5 11-13`,c,a,a+.65,3);
+function toggleRow(x,y,w,s,a){
+  return R(x,y,w,46,C.panel,C.edge)+T(x+14,y+29,s,17)+R(x+w-59,y+11,43,24,"#354656","none",12)+over(R(x+w-59,y+11,43,24,"#287044","none",12),a,a+.5,0,0)+shift(dot(x+w-47,y+23,8,"#f0f6fc"),a,a+.55,19,0);
+}
+function mapTile(x,y,w,h,route=true){
+  const land=R(0,0,w,h,"#173e40","#507973",5);
+  const terrain=Array.from({length:6},(_,i)=>pth(`M2 ${h*(.25+i*.12)} Q${w*.22} ${h*(-.18+i*.105)} ${w*.52} ${h*(.14+i*.095)} T${w-2} ${h*(.10+i*.092)}`,"#446c60",1.3)).join("");
+  const track=`M${w*.10} ${h*.79}l${w*.22} ${-h*.21} ${w*.16} ${h*.07} ${w*.16} ${-h*.34} ${w*.18} ${-h*.06}`;
+  return G(x,y,land+terrain+(route?pth(track,"#d0f3a5",3.5)+dot(w*.82,h*.25,4,"#e2ffc5"):""));
+}
+function app(b){
+  if(b===0)return title("Offline map report")+pane(32,118,225,199,"Trail Atlas / Ridge Loop")+mapTile(49,169,190,126)+
+    over(R(49,169,190,126,"#202a34",C.edge,4)+I(144,210,"warn",C.amber,29)+T(144,249,"Map unavailable",17,C.txt,600,ui,"middle"),2.1,3.2,0,0)+
+    Tag(278,125,"Issue 42",C.green)+T(278,185,"Signal lost on the trail",22,C.txt,650)+
+    over(message(278,207,328,"Developer → Copilot","Keep this map available offline."),3.7,4.4)+
+    revealStatus("Copilot session started from issue 42.",C.blue,"chat",7.3);
+  if(b===1)return title("Session · Issue 42")+message(32,119,570,"Developer","Save selected trails. Leave online maps unchanged.")+
+    over(pane(32,197,570,114,"Copilot / proposed plan"),1.2,1.8)+
+    type(55,266,"1. Cache selected trails.",1.8,4,18,C.txt)+
+    type(55,294,"2. Keep online maps unchanged.",4.4,7.5,18,C.txt)+revealStatus("Scope: selected trails only.",C.blue,"file");
+  if(b===2)return title("Session and changes")+pane(32,119,161,190,"Issue 42")+T(46,189,"Scope",15,C.blue,700)+T(46,217,"Read saved",18)+T(46,241,"trails offline.",18)+
+    pane(202,119,400,190,"map.ts / working tree")+code(217,191,"− return fetchMap(trail);",17,C.red)+
+    over(R(211,207,381,67,"#19342c")+type(219,232,"+ return savedMap(trail)",1.4,4.1,17,C.green)+type(219,258,"+     ?? fetchMap(trail);",4.1,6.8,17,C.green),1,1.4)+
+    revealStatus("The online path remains available.",C.green);
+  return title("Session · Verify the fix")+toggleRow(32,120,570,"Simulate airplane mode",1.3)+
+    pane(32,184,277,133,"Before / network only")+pane(325,184,277,133,"After / saved map")+
+    mapTile(47,227,247,78)+mapTile(340,227,247,78)+
+    over(R(47,227,247,78,"#202a34",C.edge,5)+I(80,266,"warn",C.amber)+T(103,273,"Map unavailable",17,C.amber),1.85,2.7,0,0)+
+    over(Tag(353,236,"Saved map",C.green),3,3.7)+stroke("M365 289l54-16 40 5 39-27 45-4","#e5ffbd",4.1,7.3,3)+
+    over(button(35,335,174,"Review changes",C.blue)+T(230,359,"Test passed. Merge still needs a decision.",17,C.green),7.3,8.5);
+}
+function fusion(b){
+  if(b===0)return title("Model picker · Copilot Fusion")+T(32,138,"Effort for this request",18,C.muted)+
+    [ ["Standard","One model"],["High","More reasoning"],["Max","Deepest analysis"] ].map(([s,d],i)=>{
+      const x=32+193*i;return R(x,163,183,91,C.panel,C.edge)+T(x+13,197,s,22,C.txt,650)+T(x+13,228,d,16,C.muted);
+    }).join("")+over(R(225,163,183,91,"none",C.green)+checkmark(379,189,4),3.2,3.6,0,0)+pointer(576,282,383,198,1,3.2)+
+    over(T(32,292,"High can use more than one model when needed.",18,C.green),5,6.3)+revealStatus("Fusion selects the models, not the developer.",C.blue,"branch");
+  if(b===1)return title("Fusion routes the request")+message(32,120,570,"Request","Compare two designs for interrupted downloads.")+
+    ["Single","Cascade","Critique"].map((s,i)=>T(120+193*i,245,s,20,C.muted,550,ui,"middle")).join("")+
+    stroke("M317 184v15h191v18",C.green,1.4,4.4,3)+over(R(418,217,181,38,"#19342c",C.green)+T(508,243,"✓ Critique",20,C.green,650,ui,"middle"),4.4,4.9,0,0)+
+    over(T(33,294,"Fusion selected the critique route for this request.",18),5.8,6.7)+revealStatus("The next request can use a different pattern.",C.blue,"branch");
+  if(b===2)return title("Two independent critiques")+row(32,118,570,"Draft model","Replace the old map when a new download starts.","file",C.violet)+
+    stroke("M317 173v19H169v17 M317 192h149v17",C.violet,.6,2.4)+
+    over(R(32,211,278,98,C.panel,C.edge)+T(48,237,"Reviewer A",17,C.violet,650)+type(48,266,"Checks the update path.",2.7,5.1,17,C.txt,ui),2,2.65)+
+    over(R(324,211,278,98,C.panel,C.edge)+T(340,237,"Reviewer B",17,C.violet,650)+type(340,266,"Finds a partial-file risk.",3.1,6.5,17,C.txt,ui),2.1,2.75)+
+    stroke("M72 209v-25h10l-5-5m5 5-5 5 M559 209v-25h-10l5-5m-5 5 5 5",C.violet,6.3,7.8,2)+revealStatus("Both critiques go back to the draft model.",C.violet,"chat");
+  return title("One revised answer")+pane(32,118,570,188,"Original model / revision")+
+    over(T(49,186,"1",17,C.muted)+T(81,186,"Write the download to a temporary file.",19),.8,1.7)+
+    over(T(49,230,"2",17,C.muted)+T(81,230,"Verify the complete map.",19),2.8,3.8)+
+    over(T(49,274,"3",17,C.green)+T(81,274,"Only then replace the saved map.",19,C.green,650),5.2,6.6)+
+    revealStatus("One answer incorporates both reviews.");
+}
+function projects(b){
+  if(b===0)return title("New project · Offline maps")+pane(32,119,570,76,"Goal")+type(47,174,"Make saved trails work offline.",.4,3.3,19,C.txt,ui)+
+    over(row(32,205,276,"mobile","Phone app","repo"),3.4,4.2)+over(row(325,205,277,"map-api","Map service","repo"),4.8,5.6)+
+    revealStatus("Two repositories share one project.",C.blue,"repo");
+  if(b===1)return title("Project overview · Working")+row(32,119,570,"mobile / cache","Implement a local map cache.","mobile",C.blue)+
+    row(32,215,570,"map-api / versions","Add a version to each map response.","repo",C.violet)+
+    fillBar(78,187,492,6,C.blue,.6,7.7)+fillBar(78,281,492,6,C.violet,.9,6.4)+
+    revealStatus("The two sessions run in parallel.",C.blue,"branch");
+  if(b===2)return title("Project overview · Needs input")+row(32,119,570,"mobile / cache","Decision requested by the mobile session.","mobile",C.amber)+
+    over(message(32,184,570,"Copilot","When can the app replace the saved map?",C.amber),.8,1.6)+
+    over(R(32,257,570,54,C.field,C.blue),2.2,2.8)+type(47,289,"Only after the download passes its check.",2.9,5.8,17,C.txt,ui)+over(button(516,266,72,"Send"),5.9,6.3)+pointer(465,311,548,283,6.4,7.4)+
+    revealStatus("Instruction sent to the mobile session.");
+  return title("Goal · Make saved trails work offline")+row(32,117,570,"mobile / cache","Diff: keep the last complete map.","diff",C.blue)+
+    over(row(32,181,570,"map-api / versions","Diff: return the map version.","diff",C.violet),1.2,2)+
+    over(pane(32,248,570,65,"Project decision")+T(49,303,"Replace maps only after a complete download.",17,C.green),3,4)+
+    revealStatus("Inspect either diff from the same project.",C.green);
+}
+function continuity(b){
+  const clients=["Copilot app","GitHub Mobile","VS Code","Copilot CLI"],tabW=140;
+  const tabs=clients.map((s,i)=>R(32+i*145,69,tabW,35,i===b?"#203749":C.bg,i===b?C.blue:C.edge,5)+T(32+i*145+tabW/2,92,s,15,i===b?C.blue:C.muted,600,ui,"middle")).join("");
+  const session=pane(32,120,570,191,"Cloud sandbox / map-cache");
+  if(b===0)return tabs+session+T(50,193,"Run in: Cloud sandbox",21,C.txt,660)+type(50,229,"Keep saved trail maps available offline.",.5,4,17,C.txt,ui)+pick(50,252,159,"Start session",5.5,C.green)+revealStatus("The agent and the files stay in the cloud.",C.green,"cloud");
+  if(b===1)return tabs+session+T(50,190,"Earlier: Keep saved trail maps available offline.",17,C.muted)+
+    over(message(49,208,533,"Follow-up from phone","Also test what happens when the connection drops.",C.blue),1.2,2.3)+
+    over(T(50,296,"Copilot: added offline-map.test.ts",17,C.green),5.5,6.6)+revealStatus("The agent updated the same cloud session.",C.green,"cloud");
+  if(b===2)return tabs+session+I(60,181,"file",C.blue)+code(80,187,"offline-map.test.ts",16,C.blue)+
+    type(50,228,"await network.disconnect();",.7,3.5,17)+type(50,260,"expect(view.map).toEqual(saved);",3.7,6.8,17,C.green)+revealStatus("The new test reflects the instruction sent from the phone.",C.green,"cloud");
+  return tabs+session+type(50,191,"> /resume",.5,2.3,19,C.green)+over(row(49,210,535,"map-cache","Cloud session · Trail Atlas","cloud",C.blue),2.5,3.3)+
+    pointer(484,289,441,236,3.7,5.3)+over(code(50,294,"Resumed: map-cache",17,C.green),5.5,6.4)+revealStatus("The history, files, and test are still here.",C.green,"cloud");
+}
+function connectors(b){
+  if(b===0)return title("Customize · Connectors")+pane(32,119,570,73,"Find a service")+type(48,174,"Slack",.6,2.2)+
+    over(row(32,207,570,"Slack","GitHub-verified connector","link",C.violet),2.3,3.4)+pick(478,218,108,"Select",5.5)+pointer(363,288,545,236,3.6,5.4)+revealStatus("Selected service: Slack.",C.violet,"link");
+  if(b===1)return title("Service authorization")+pane(32,118,570,188,"Slack / approve access")+
+    T(52,192,"Use the signed-in account",22)+T(52,224,"Access stays within the account’s permissions.",17,C.muted)+
+    pick(49,249,167,"Allow access",4.7,C.green)+pointer(340,297,156,266,2.2,4.6)+revealStatus("Slack is connected through the approved account.",C.green,"link");
+  if(b===2)return title("Copilot chat · Connected context")+message(32,120,570,"Developer","Find the team’s decision about offline maps.")+
+    over(row(32,197,570,"Slack · #trail-maps","Search matching discussions","search",C.violet),1.6,2.5)+
+    over(message(32,262,570,"Source thread","Keep saved maps available when the signal drops.",C.violet),4.8,6.2)+
+    revealStatus("The response includes the source thread.",C.violet,"link");
+  return title("One authorized service")+row(32,118,570,"Slack","Connected account · Trail Atlas workspace","link",C.violet)+
+    ["Copilot app","Copilot CLI","VS Code"].map((s,i)=>over(R(32+193*i,220,180,69,C.panel,C.edge)+I(59+193*i,249,["chat","terminal","diff"][i],C.blue)+T(80+193*i,255,s,16),.7+i*1.6,1.6+i*1.6)).join("")+
+    revealStatus("No new sign-in on these supported surfaces.",C.green,"check");
+}
+function automations(b){
+  if(b===0)return title("New cloud automation")+pane(32,120,570,165,"Instructions / map report triage")+
+    type(48,194,"For each report, identify:",.4,2.5,19,C.txt,ui)+
+    ["Device","Map version","Steps without signal"].map((s,i)=>over(Tag(48+[0,90,222][i],220,s,C.blue),2.7+i*1.3,3.4+i*1.3)).join("")+revealStatus("Task saved: triage offline map reports.");
+  if(b===1)return title("When should this task run?")+["On demand","On a schedule","When an issue opens"].map((s,i)=>R(32,118+58*i,570,48,C.panel,C.edge)+T(52,148+58*i,s,19)+`<circle cx="570" cy="${142+58*i}" r="9" stroke="${C.muted}" fill="none"/>`).join("")+
+    pointer(435,163,570,258,1.4,4)+over(dot(570,258,5.5,C.green),4,4.45,0,0)+revealStatus("Opening an issue now starts the cloud task.",C.blue,"issue");
+  if(b===2)return title("Set the write scope before the run")+out(button(32,120,380,"This automation can change…",C.amber),1.2,1.6)+over(button(32,120,380,"✓ Only the triggering issue",C.amber),1.6,2.2,0,0)+
+    over(row(32,164,570,"Map report triage","Device found · map version missing","search"),.8,2)+
+    over(message(32,235,570,"Copilot → Issue 42","Which map version was on your phone?",C.green),4,5.3)+revealStatus("The automation comments on issue 42 only.");
+  return title("Automation group · Proposed change")+Tag(32,120,"Awaiting owner review",C.amber)+
+    code(47,185,"  Ask for the device and map version.",17,C.muted)+over(R(34,200,572,38,"#19342c")+type(46,226,"+ Also ask for the operating system.",2,5.3,17,C.green),1.6,2)+
+    over(button(34,267,175,"Review proposal",C.blue),5.4,6.2)+revealStatus("The proposal has not changed the instructions.",C.amber,"clock");
+}
+function review(b){
+  if(b===0)return title("Pull request · Replace cached maps")+pane(32,119,570,184,"Reviewers / Copilot review effort")+
+    ["Lite","Balanced","Max"].map((s,i)=>button(49+i*183,179,161,s)).join("")+
+    pointer(144,253,496,199,1.3,4.3)+over(button(415,179,161,"✓ Max",C.violet),4.3,4.8,0,0)+
+    over(T(49,267,"Request a deeper review before merge.",19),5,6)+revealStatus("Max review requested.",C.violet,"pr");
+  if(b===1)return title("One pull request · Independent reviews")+pane(32,118,570,73,"map-cache.ts")+code(47,174,"replace(saved, download);",19)+
+    over(row(32,205,279,"Review A","Trace the download.","search",C.blue),.8,1.6)+over(row(323,205,279,"Review B","Inspect interruption.","search",C.violet),1.1,1.9)+
+    fillBar(43,276,257,5,C.blue,1.4,6.4)+fillBar(334,276,257,5,C.violet,1.6,7.8)+revealStatus("Both agents inspect the same change.",C.blue,"diff");
+  if(b===2)return title("Review findings")+out(shift(row(32,120,570,"Reviewer A","The download may be incomplete.","chat",C.blue),2.6,3.8,0,23)+shift(row(32,182,570,"Reviewer B","The old map can be lost on interruption.","chat",C.violet),2.6,3.8,0,-23),2.8,3.8)+
+    over(pane(32,119,570,174,"Combined review / map-cache.ts")+T(49,193,"Compare both findings against the diff.",17,C.muted)+over(T(49,242,"A partial file can replace the saved map.",22,C.amber,650),5.3,6.6),3.6,4.6)+
+    revealStatus("One finding for the developer to check.",C.amber,"chat");
+  return title("Update the pull request")+Tag(32,117,"map-cache.ts")+change(156,"replace(saved, download);","if (verified(download)) replace(saved, download);",1.1)+
+    over(row(32,252,570,"Interrupted download test","The old map remains available.","check",C.green),5.2,6.4)+revealStatus("Review the patch and the test before merging.");
+}
+function artifacts(b){
+  if(b===0)return title("Issue 42 · Maps go blank offline")+out(message(32,119,570,"Field tester","The map disappeared on Ridge Loop.")+
+    message(32,188,570,"Maintainer","Where is the latest plan?"),3.7,4.4)+
+    pointer(332,301,512,90,1.3,3.7)+button(465,72,137,"Artifacts",C.violet)+
+    over(pane(32,120,570,151,"Issue 42 / artifacts")+T(51,206,"No artifacts yet",22,C.muted),4.3,5.2)+
+    revealStatus("The issue can hold a named plan.",C.violet,"file");
+  if(b===1)return title("Attach a plan to issue 42")+message(32,118,570,"Developer → Copilot","Attach the storage plan to this issue.")+
+    over(pane(32,196,570,120,"Plan / Offline map storage"),1.4,2.1)+
+    type(48,256,"1. Download to a temporary file, then verify.",2.2,4.5,17)+type(48,289,"Pass if a lost signal leaves the old map intact.",4.7,7.3,17)+revealStatus("Named plan attached to issue 42.",C.violet,"file");
+  if(b===2)return title("Issue 42 · Artifacts")+row(32,120,570,"Offline map storage","Plan","file",C.violet)+
+    over(pane(32,184,570,76,"Add link · Field test notes")+type(48,241,"https://example.org/reports/ridge-loop",2.4,4.7,17,C.blue),1.2,1.9)+
+    over(row(32,265,570,"Field test notes","Named link","link",C.blue),5.4,6.6)+revealStatus("Plan and field evidence are listed together.");
+  return title("Offline map storage · History")+Tag(32,118,"Issue 42",C.violet)+
+    row(32,157,570,"Revision 1","Replace the map after download.","file",C.muted)+
+    stroke("M55 211v24",C.violet,1,2.6)+over(row(32,235,570,"Revision 2","Keep the old map until verification succeeds.","file",C.violet),2.6,4)+
+    over(Tag(469,243,"Current",C.green),5.4,6.3)+revealStatus("The edit was saved on the same artifact. Both revisions remain.");
+}
+function stacks(b){
+  const rows=[
+    ["main","Target branch","#8b9dae"],["storage","PR 41  ·  Save selected maps",C.blue],
+    ["download","PR 42  ·  Verify before replacing",C.violet],["button","PR 43  ·  Add the offline button",C.green]
+  ];
+  let graph=title(b===3?"Merge the reviewed stack":"Stack · Offline trail maps");
+  const count=Math.min(4,b+2);
+  for(let i=0;i<count;i++){
+    const [branch,pr,c]=rows[i],y=143+i*49,x=55+i*22,latest=i===count-1&&b<3;
+    if(i>0){
+      const d=`M${x-22} ${y-43}v11q0 11 11 11h0q11 0 11 11v4`;
+      graph+=latest?stroke(d,c,.6,3,3):pth(d,c,3);
+    }
+    const entry=dot(x,y,7,c)+code(x+22,y+6,branch,18,c)+T(269,y+6,pr,17);
+    graph+=latest?over(entry,1.9,3.5,8,0):entry;
+    if(b===3&&i>0){
+      const done=.5+i*1.78;
+      graph+=checkmark(505,y,.12+i*.22)+over(Tag(527,y-13,"Merged",C.violet),done,done+.65,0,0);
+    }
+  }
+  if(b<3)graph+=over(Tag(365,73,"base: "+rows[count-2][0],C.blue),4,5)+
+    revealStatus(["Storage targets main.","Download targets storage, not main.","The button diff shows only the interface change."][b],C.blue,"branch");
+  else graph+=revealStatus("Checks passed. Merge order: storage, download, button.",C.green,"pr");
+  return graph;
+}
+function previewTile(x,y,w,h,video=false){
+  const bg=mapTile(0,0,w,h);
+  const blank=R(0,0,w,h,"#26333d",C.edge,5)+I(w/2,h*.33,"warn",C.amber,25)+T(w/2,h*.69,"Map unavailable",16,C.txt,620,ui,"middle");
+  return G(x,y,(video?bg+over(blank,3.5,4.4,0,0):blank)+(video?fillBar(7,h-8,w-14,4,C.blue,.4,8.3):""));
+}
+function media(b){
+  if(b===0)return title("Local media · Offline field test")+previewTile(32,128,276,114)+previewTile(326,128,276,114,true)+
+    I(44,268,"image",C.violet)+code(66,275,"blank.png",17)+I(338,268,"video",C.blue)+code(359,275,"offline.mp4",17)+
+    revealStatus("One screenshot and one recording show the failure.",C.blue,"image");
+  if(b===1)return title("Choose the issue")+pane(32,120,570,192,"Terminal / trail-atlas/mobile")+cmd("gh issue comment 42",.6,4.2,191)+
+    over(Tag(49,233,"Repository: mobile",C.blue),4.2,5.2)+over(Tag(255,233,"Issue: 42",C.violet),5.5,6.6)+
+    revealStatus("This command targets a comment on issue 42.",C.blue,"terminal");
+  if(b===2)return title("Attach both files")+pane(32,116,570,199,"Terminal / gh")+code(49,177,"$ gh issue comment 42 \\",19,C.green)+
+    type(72,210,"--attach blank.png \\",.4,2.7,18)+type(72,243,"--attach offline.mp4",2.9,5.2,18)+
+    fillBar(49,278,530,7,C.blue,5.5,8.2)+revealStatus("GitHub CLI uploads both files.",C.green,"link",8.2);
+  return title("Issue 42 · New comment")+pane(32,118,570,201,"Field tester / attached evidence")+
+    over(previewTile(49,166,256,99),.7,1.4)+over(previewTile(325,166,256,99,true),1.6,2.3)+
+    code(49,294,"blank.png",15,C.violet)+code(325,294,"offline.mp4",15,C.blue)+revealStatus("Reviewers can inspect the evidence inline.");
+}
+const prRows=[
+  ["Offline button","mobile · Review requested","pr",C.violet],
+  ["Change map colors","design · Ready to merge","check",C.green],
+  ["Verify downloads","mobile · Check failed","cross",C.red]
+];
+function inbox(b){
+  if(b===0)return title("Pull requests · Inbox")+prRows.map(([s,d,k,c],i)=>over(row(32,118+i*64,570,s,d,k,c),i*.95,i*.95+.8)).join("")+
+    revealStatus("Review requests, blockers, and ready work share one list.",C.blue,"pr");
+  if(b===1)return title("Filter the inbox")+R(32,119,570,40,C.field,C.blue)+I(52,139,"search",C.muted)+type(72,146,"repo:trail-atlas/mobile",.3,3.1,17)+
+    row(32,169,570,...prRows[0])+out(row(32,223,570,...prRows[1]),3.3,4.2)+
+    shift(row(32,277,570,...prRows[2]),4.1,5.3,0,-54)+revealStatus("The design repository is no longer in the list.",C.blue,"search");
+  if(b===2)return title("Needs fixes · Verify downloads")+row(32,118,570,"Interrupted download test","Continuous integration","cross",C.red)+
+    over(pane(32,187,570,123,"Check log"),1.3,2)+logLine("Expected: last complete map",251,2.4,C.green)+
+    logLine("Actual:   partial file",282,4.4,C.red)+revealStatus("Open the failing check before merging.",C.amber,"warn");
+  return title("Back in the inbox")+out(row(32,118,570,"Verify downloads","Needs fixes","cross",C.red),2.6,3.2)+
+    over(row(32,118,570,"Verify downloads","Check passed after the fix","check",C.green),3,3.8)+
+    row(32,189,570,"Offline button","Review requested","pr",C.violet)+
+    pointer(532,299,486,218,4.1,6.4)+over(R(32,189,570,54,"none",C.violet),6.4,7,0,0)+revealStatus("Next action: review the button change.",C.violet,"pr");
+}
+function security(b){
+  if(b===0)return title("Copilot app · Customize")+row(32,118,570,"GitHub security","Plugin · github-security","shield",C.amber)+
+    pick(448,128,137,"Install",3.1)+pointer(322,218,521,146,1,3.05)+
+    over(row(32,213,570,"Security canvas","Open alongside the repository session.","shield",C.green),4.9,6.1)+revealStatus("Security canvas opened.",C.green,"shield");
+  if(b===1)return title("Security · Choose findings")+row(32,121,570,"Repository alerts","Existing code scanning alerts, if enabled.","repo",C.muted)+
+    row(32,190,570,"Local changes","Review code that has not been submitted.","diff",C.blue)+
+    pointer(550,152,510,218,1.4,3.8)+over(R(32,190,570,54,"none",C.blue),3.8,4.2,0,0)+
+    over(Tag(34,274,"Selected: local changes",C.blue),5.4,6.2)+revealStatus("Review scope: the changed map reader.",C.blue,"diff");
+  if(b===2)return title("Local finding · Map reader")+pane(32,117,570,193,"reader.ts / imported file name")+
+    code(50,181,"openMap(imported.name);",18)+
+    over(R(49,200,536,87,"#332b20","#916c35")+T(65,227,"Copilot explanation",15,C.amber,670)+
+    type(65,259,"No check limits reads to the saved maps folder.",3,6.6,17,C.txt,ui),1.9,2.7)+revealStatus("Inspect the line before requesting a fix.",C.amber,"search");
+  return title("Fix the finding · Inspect the diff")+change(127,"openMap(imported.name);","openMap(requireInside(mapDir, imported.name));",1)+
+    over(button(34,245,140,"Recheck",C.blue),3.8,4.5)+pointer(401,298,124,263,4.6,6.4)+
+    revealStatus("Recheck the change before marking it resolved.",C.amber,"search");
+}
+function scan(b){
+  if(b===0)return title("AI Scan · Repository")+pane(32,118,570,194,"Scan target / default branch")+Tag(49,169,"main",C.blue)+
+    code(49,232,"src/       services/       infra/",17)+fillBar(49,264,528,9,C.blue,.8,7.4)+revealStatus("Default branch scan complete.",C.green,"check");
+  if(b===1)return title("Code scanning alerts")+over(row(32,119,570,"Map import service","AI Scan · Review input validation","warn",C.amber),.8,1.7)+
+    over(row(32,184,570,"Map configuration reader","CodeQL · Review existing alert","shield",C.blue),2.3,3.2)+
+    pointer(573,290,495,149,4,6.2)+over(R(32,119,570,54,"none",C.amber),6.2,6.8,0,0)+revealStatus("Choose a finding from the code scanning backlog.",C.amber,"search");
+  if(b===2)return title("Pull request scan · Eligible changes")+pane(32,118,570,193,"Files changed / map import service")+
+    code(49,181,"+ services/import.php",19,C.green)+code(49,214,"+ infra/maps.tf",19,C.green)+
+    fillBar(49,244,529,7,C.blue,1,5.8)+over(Tag(49,265,"Advisory finding",C.amber),5.9,6.7)+revealStatus("Different scope: eligible changes, not all of main.",C.blue,"diff");
+  return title("Assign a finding to Copilot")+row(32,118,570,"Review map import validation","Code scanning alert","shield",C.amber)+
+    pick(32,188,183,"Assign Copilot",3.6)+pointer(456,258,155,205,1.2,3.55)+
+    over(row(32,253,570,"Proposed validation fix","Pull request · Awaiting review","pr",C.violet),5,6.7)+revealStatus("Inspect and test the proposed fix.",C.violet,"pr");
+}
+function push(b){
+  if(b===0)return title("Repository · Secret protection")+
+    ["Push protection","AI secret detection","Block pushes for AI-detected secrets"].map((s,i)=>toggleRow(32,119+i*63,570,s,1+i*2)).join("")+
+    revealStatus("All required checks are enabled.",C.green,"shield");
+  if(b===1)return title("Candidate push · Changed configuration")+pane(32,118,570,185,"config / map-service")+
+    code(49,184,"service: trail-atlas",18)+
+    type(49,224,"password: [redacted]",1,4,18,C.amber)+
+    over(R(43,197,544,40,"none",C.amber,4)+T(49,273,"The value has no standard token prefix.",17,C.muted),4.5,5.5)+
+    revealStatus("AI examines the change for an unstructured secret.",C.amber,"search");
+  if(b===2)return title("Push rejected")+pane(32,117,570,195,"Terminal / git")+cmd("git push",.4,2,180)+
+    logLine("remote: Checking the proposed push…",215,2.2)+logLine("remote: Password detected in config.",249,4.2,C.amber)+
+    logLine("Push blocked. Remote branch unchanged.",284,6.2,C.red)+revealStatus("The commit did not reach the remote branch.",C.red,"cross",8.1);
+  return title("Correct the affected commits")+change(121,"password: [redacted]","password: secretStore.get('map-service')",1)+
+    over(T(49,236,"Amend each affected local commit before retrying.",17,C.amber),3.7,4.6)+
+    over(pane(32,250,570,69,"Terminal / corrected history")+cmd("git push",5.5,7.3,307),4.7,5.3)+revealStatus("Corrected push accepted in this example.");
+}
+function firewall(b){
+  if(b===0)return title("Enterprise policy · npm packages")+toggleRow(32,121,570,"Block packages with known malware",2.3)+
+    over(pane(32,192,570,104,"Policy applies to configured endpoints")+T(50,261,"Developer machines, agents, and CI runners",19),3.2,4.5)+revealStatus("Rule enabled for downloads through the firewall.",C.green,"shield");
+  if(b===1){
+    const xs=[34,231,428],names=["Agent endpoint","Package firewall","npm registry"],cols=[C.blue,C.amber,C.violet];
+    return title("Request an npm package")+cmd("npm install map-helper",.3,2.8,151)+
+      xs.map((x,i)=>R(x,203,175,71,C.panel,C.edge)+I(x+21,237,["terminal","shield","repo"][i],cols[i])+T(x+41,243,names[i],15,cols[i],650)).join("")+
+      stroke("M209 238h20m-5-5 5 5-5 5",C.blue,2.9,4.4)+stroke("M406 238h20m-5-5 5 5-5 5",C.amber,4.5,6.3)+
+      revealStatus("The endpoint requests packages through the firewall.",C.blue,"link");
+  }
+  if(b===2)return title("Firewall decision · Requested version")+row(32,118,570,"map-helper / requested version","Check enterprise policy before download.","repo",C.blue)+
+    over(row(32,189,570,"Known malware advisory","Policy rule matched","warn",C.amber),2,3.1)+
+    over(R(32,257,570,55,"#382226","#8b4445")+I(54,285,"cross",C.red)+T(76,292,"Download denied. Package not installed.",19,C.red,650),5,6.4)+revealStatus("The endpoint does not receive this version.",C.red,"cross");
+  return title("Check an alternative package")+pane(32,119,570,190,"Terminal / example alternative")+cmd("npm install trail-tiles",.5,3.1,187)+
+    logLine("Policy: evaluating this download…",225,3.2)+logLine("No configured blocking rule matched.",262,5.4,C.green)+
+    revealStatus("Download allowed. This is a policy decision, not a guarantee.",C.green,"shield");
+}
+function reachability(b){
+  if(b===0)return title("Dependabot · Dependency alert")+row(32,119,570,"tile-decoder","An installed dependency has a vulnerable function.","warn",C.amber)+
+    over(pane(32,195,570,104,"Question")+T(50,265,"Can the map app call the affected function?",22),2.2,3.3)+revealStatus("Installation alone does not establish a call path.",C.amber,"search");
+  if(b===1){
+    const names=["loadMap()","decodeTile()","affected()"],cols=[C.blue,C.violet,C.amber];
+    return title("Call-path evidence")+T(32,142,"Example JavaScript call chain",18,C.muted)+names.map((s,i)=>{
+      const x=32+198*i;return over(R(x,190,176,69,C.panel,cols[i])+code(x+14,231,s,18,cols[i]),i*2.35,i*2.35+.9);
+    }).join("")+stroke("M209 225h20m-6-5 6 5-6 5",C.blue,1,2.4)+stroke("M407 225h20m-6-5 6 5-6 5",C.violet,3.45,4.9)+
+    revealStatus("A path connects application code to vulnerable code.",C.amber,"branch");
+  }
+  if(b===2)return title("Prioritize a reachable alert")+row(32,120,570,"tile-decoder","Severity: high","shield",C.amber)+
+    over(Tag(416,133,"Reachable",C.amber),1.5,2.4)+
+    over(pane(32,198,570,104,"Triage decision")+T(50,265,"Move the update ahead of lower-risk work.",21),4.1,5.4)+revealStatus("Compare reachability with severity and other signals.",C.amber,"search");
+  return title("When the path is uncertain")+pane(32,119,570,190,"Another call site / dynamic dispatch")+code(50,185,"handlers[kind](tile)",20,C.blue)+
+    stroke("M53 205v20h26",C.violet,1.6,3.4)+over(T(92,232,"Analysis cannot rule out the vulnerable target.",18),3.3,4.3)+
+    over(Tag(50,260,"Potentially reachable",C.amber),5.5,6.5)+revealStatus("Investigate. Do not dismiss the alert on this verdict.",C.amber,"warn");
+}
+const workflows={
+  app:["chat","Copilot app / Session",app],fusion:["branch","Copilot Fusion / Model selection",fusion],
+  project:["repo","Copilot app / Projects",projects],continuity:["cloud","Cloud agent / Session history",continuity],
+  connector:["link","Copilot / Connected services",connectors],automation:["clock","Copilot / Automations",automations],
+  review:["pr","GitHub.com / Pull request review",review],artifact:["issue","GitHub.com / Issue 42",artifacts],
+  stack:["branch","GitHub.com / Pull request stack",stacks],media:["terminal","GitHub CLI / Issue attachments",media],
+  inbox:["pr","GitHub.com / Pull requests",inbox],security:["shield","Copilot app / Security",security],
+  scan:["search","GitHub Code Security / AI Scan",scan],push:["shield","GitHub Secret Protection / Push protection",push],
+  firewall:["shield","GitHub / Package firewall",firewall],reach:["branch","Dependabot / Reachability analysis",reachability]
+};
+let tracks=[];
+function mountWorkflow(t,b){
+  const [icon,name,draw]=workflows[t.id],c=groups[t.g][1],svg=$("drawing");
+  svg.innerHTML=R(12,18,616,360,C.bg,C.edge,9)+R(13,19,614,36,"#202d38","none",8)+
+    line(13,55,627,55)+I(34,37,icon,c)+T(55,43,name,16,C.txt,600)+
+    T(607,43,"Trail Atlas",14,C.muted,550,ui,"end")+draw(b);
+  tracks=[];
+  for(const el of svg.querySelectorAll("[data-in],[data-out],[data-shift],[data-fill],[data-type],[data-stroke]")){
+    const kind=Object.keys(el.dataset)[0],[a,z,x=0,y=0]=el.dataset[kind].split(",").map(Number);
+    tracks.push({el,kind,a,z,x,y,content:kind==="type"?el.firstElementChild.textContent:"",last:NaN});
+  }
+}
+function paintWorkflow(seconds){
+  for(const t of tracks){
+    const {el,kind,a,z,x,y,content}=t,frac=Math.max(0,Math.min(1,(seconds-a)/(z-a)));
+    if(frac===t.last)continue;
+    t.last=frac;const eased=frac*frac*(3-2*frac);
+    switch(kind){
+      case "in":el.setAttribute("opacity",eased);el.setAttribute("transform",`translate(${x*(1-eased)} ${y*(1-eased)})`);break;
+      case "out":el.setAttribute("opacity",1-eased);break;
+      case "shift":el.setAttribute("transform",`translate(${x*eased} ${y*eased})`);break;
+      case "fill":el.setAttribute("transform",`scale(${eased} 1)`);break;
+      case "stroke":el.firstElementChild.setAttribute("stroke-dashoffset",1-eased);break;
+      case "type":{const n=Math.round(content.length*frac);if(el.firstElementChild.textContent.length!==n)el.firstElementChild.textContent=content.slice(0,n);break}
+    }
+  }
+}
+
+const BEAT_MS=10000,CHAPTER_MS=4*BEAT_MS;
+const inputs={
+  app:["Field report · Ridge Loop","Task · Define the scope","Working tree · map.ts","Test request · Turn off the network"],
+  fusion:["Model picker · Choose effort","Fusion · Evaluate this request","Draft · Replace on download","Feedback · Check the partial file"],
+  project:["New project · Add a goal","Two sessions · Ready to start","Mobile session · Needs input","Project overview · Inspect results"],
+  continuity:["Copilot app · New cloud session","GitHub Mobile · Open map-cache","VS Code · Open the session file","CLI · Find the cloud session"],
+  connector:["Customize · Find a service","Service access · Awaiting consent","Question · What did the team decide?","Authorized service · Slack"],
+  automation:["New task · Define triage","Trigger · Choose an event","Run started · Read the issue","Instructions · Compare the proposal"],
+  review:["Reviewers · Choose effort","Changed file · map-cache.ts","Review agents · Compare findings","Patch · Inspect the replacement step"],
+  artifact:["Issue thread · Find the plan","Copilot · Draft the plan","Artifacts · Add supporting evidence","History · Inspect the previous plan"],
+  stack:["New branch · Map storage","Dependency · Storage code","Interface change · Offline button","Stack · Check each layer"],
+  media:["Local files · Review evidence","Terminal · Select a destination","Terminal · Attach two files","Issue 42 · Open the comment"],
+  inbox:["Inbox · All repositories","Filter · Select mobile","Needs fixes · Inspect the check","Inbox · Check the updated state"],
+  security:["Customize · Find the extension","Security · Choose a review scope","Local finding · Inspect the source","Working tree · Compare the patch"],
+  scan:["Scan target · main","Repository · Open alerts","Pull request · Inspect changed files","Alert · Request a proposed fix"],
+  push:["Settings · Inspect repository controls","Git push · Inspect the configuration","Remote · Checking the push","Working copy · Remove the password"],
+  firewall:["Enterprise settings · Select a rule","Agent · Request a package","Policy · Check the requested version","Endpoint · Request an alternative"],
+  reach:["Dependency · Inspect the advisory","Application · Find a call path","Triage · Read the verdict","Different call site · Unknown target"]
+};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let chapter=0,elapsed=0,beat=-1,shown=-1,paused=false,frame=0,last=null;
+function render(){
+  const t=topics[chapter],b=Math.floor(elapsed/BEAT_MS);
+  if(chapter!==shown){
+    shown=chapter;beat=-1;document.documentElement.style.setProperty("--accent",groups[t.g][1]);
+    $("family").textContent=groups[t.g][0];$("topic").textContent=t.title;$("summary").textContent=t.intro;
+    $("surface").textContent=pad(chapter+1)+" / "+t.surface;$("read-label").textContent=t.label;
+    $("count").textContent=pad(chapter+1)+" / "+pad(topics.length);$("menu").value=String(chapter);
+    $("next").textContent="Next: "+topics[(chapter+1)%topics.length].title;
+    $("source").href=t.url;$("source").setAttribute("aria-label","Official source: "+t.title+" (opens in a new tab)");
+    [...$("track").children].forEach((el,j)=>el.className=j===chapter?"current":j<chapter?"done":"");
+  }
+  if(b!==beat){
+    beat=b;const [action,caption]=t.beats[b];
+    $("step").textContent="Step "+(b+1)+" of 4";$("action").textContent=action;$("caption").textContent=caption;
+    document.querySelectorAll(".ticks i").forEach((tick,j)=>tick.classList.toggle("on",j<=b));
+    mountWorkflow(t,b);
+  }
+  const seconds=reduced.matches ? 10 : (elapsed%BEAT_MS)/1000;
+  paintWorkflow(seconds);
+  const readout=seconds<8.6?inputs[t.id][b]:t.beats[b][2];
+  if($("output").textContent!==readout)$("output").textContent=readout;
+  $("track").style.setProperty("--fill",String(elapsed/CHAPTER_MS));
+}
+function advance(ms){
+  const total=elapsed+ms;
+  chapter=(chapter+Math.floor(total/CHAPTER_MS))%topics.length;elapsed=total%CHAPTER_MS;render();
+}
+function tick(now){
+  frame=0;if(paused||document.hidden)return;
+  if(last!==null)advance(Math.max(0,now-last));last=now;
+  frame=requestAnimationFrame(tick);
+}
+function run(){
+  cancelAnimationFrame(frame);frame=0;last=null;
+  if(!paused&&!document.hidden)frame=requestAnimationFrame(tick);
+}
+function toggle(){
+  paused=!paused;document.body.classList.toggle("paused",paused);$("state").textContent=paused?"Paused":"Booth loop";
+  $("play").setAttribute("aria-label",paused?"Resume":"Pause");$("play").title=(paused?"Resume":"Pause")+" (Space)";
+  $("play-icon").setAttribute("d",paused?"M8 5l11 7-11 7z":"M8 5v14M16 5v14");run();
+}
+function go(i){chapter=(i+topics.length)%topics.length;elapsed=0;render();run()}
+async function fullscreen(){
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+    else $("notice").textContent="Use your browser’s full screen command.";
+  }catch{ $("notice").textContent="Full screen is unavailable. Use the browser’s View menu." }
+}
+$("track").innerHTML=topics.map(()=>"<span></span>").join("");
+$("menu").innerHTML=groups.map(([name],g)=>`<optgroup label="${name}">`+topics.map((t,i)=>t.g===g?`<option value="${i}">${pad(i+1)} · ${esc(t.title)}</option>`:"").join("")+"</optgroup>").join("");
+$("menu").onchange=e=>{go(Number(e.target.value));e.target.blur()};
+$("back").onclick=()=>go(chapter-1);$("forward").onclick=()=>go(chapter+1);$("play").onclick=toggle;$("full").onclick=fullscreen;
+document.addEventListener("fullscreenchange",()=>{const a=document.fullscreenElement?"Exit full screen":"Enter full screen";$("full").setAttribute("aria-label",a);$("full").title=a+" (F)"});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==="SELECT")return;
+  if(e.code==="Space"&&e.target.tagName!=="A"){e.preventDefault();if(!e.repeat)toggle()}
+  else if(e.key==="ArrowRight"){e.preventDefault();go(chapter+1)}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(chapter-1)}
+  else if(e.key.toLowerCase()==="f"&&!e.repeat){e.preventDefault();fullscreen()}
+});
+document.addEventListener("visibilitychange",run);reduced.addEventListener("change",render);
+render();run();
+})();
+</script>
+</body>
+</html>
