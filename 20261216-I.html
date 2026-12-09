@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Booth loop: GitHub Copilot app, Copilot Fusion, customization, multi-agent orchestration, stacked PRs, agentic workflows, Copilot surfaces and the Agent Host Protocol, Universe 2026 and GitHub Advanced Security.">
+<title>GitHub Copilot booth loop | 16 December 2026</title>
+<!--
+PURPOSE: Unattended booth loop for a full-day event. Visitors watch, then ask questions.
+FORM: One 1920x1080 stage that scales to the screen. No scrolling. Each slide plays its own
+      timeline; duration comes from the amount of text, so visitors have time to read.
+CONTROLS: Space = pause/play, Left/Right = previous/next, F = full screen, T = topic menu.
+SOURCES: GitHub Docs, GitHub Blog and changelog. Checked 9 December 2026.
+-->
+<style>
+:root{
+  --bg:#0d1117; --deep:#010409; --panel:#151b23; --raised:#212830; --hover:#262c36;
+  --line:#3d444d; --line2:#2a313c; --fg:#f0f6fc; --soft:#c9d1d9; --muted:#9198a1;
+  --blue:#4493f8; --blue2:#79c0ff; --green:#3fb950; --green2:#7ee787; --purple:#ab7df8; --purple2:#d2a8ff;
+  --orange:#f0883e; --orange2:#ffa657; --red:#f85149; --red2:#ff7b72; --yellow:#d29922; --yellow2:#e3b341;
+  --pink:#db61a2; --pink2:#ff9bce; --teal:#39c5cf; --teal2:#7ce8ef;
+  --sans:"Mona Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --ac:var(--blue); --ac2:var(--blue2);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body.idle{cursor:none}
+button,select{font:inherit;color:inherit}
+h1,h2,h3,p,pre,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+code,.mono{font-family:var(--mono)}
+
+/* ---------- stage ---------- */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(1200px 700px at 85% 30%,rgba(56,139,253,.07),transparent 70%),radial-gradient(900px 600px at 5% 95%,rgba(163,113,247,.06),transparent 70%),var(--bg)}
+.top{position:absolute;left:0;right:0;top:0;height:68px;display:flex;align-items:center;gap:18px;padding:0 56px;border-bottom:1px solid var(--line2);z-index:5}
+.brand{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:650;letter-spacing:-.2px;white-space:nowrap}
+.brand svg{width:32px;height:32px;fill:var(--fg)}
+.brand .sep{width:1px;height:26px;background:var(--line)}
+.brand .ev{color:var(--muted);font-weight:500}
+.ask{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:21px;color:var(--soft);white-space:nowrap}
+.ask i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.ask i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--green);animation:beacon 2.2s ease-out infinite}
+@keyframes beacon{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+
+main{position:absolute;left:0;right:0;top:68px;bottom:64px}
+.slide{position:absolute;inset:0;padding:34px 72px 0;display:none;flex-direction:column}
+.slide.on{display:flex}
+
+.bottom{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:20px;padding:0 40px 6px 56px;border-top:1px solid var(--line2);z-index:5}
+.rail{display:flex;gap:8px;align-items:center;min-width:0}
+.rail li{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line2);color:var(--muted);font-size:17px;white-space:nowrap;transition:all .5s var(--ease)}
+.rail li b{font:600 15px var(--mono);color:var(--muted)}
+.rail li.cur{color:var(--fg);border-color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,transparent)}
+.rail li.cur b{color:var(--tc)}
+.rail li.done{color:var(--soft)}
+.rail li.done b{color:var(--tc)}
+.where{margin-left:auto;font:500 16px var(--mono);color:var(--muted);white-space:nowrap;display:flex;gap:14px;align-items:center}
+.where #state{color:var(--green2)}
+.where #state.p{color:var(--orange2)}
+.ctrl{display:flex;gap:4px}
+.ctrl button,.ctrl label{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;opacity:.7;padding:0}
+.ctrl button:hover,.ctrl label:hover{opacity:1;background:var(--hover)}
+.ctrl svg{width:13px;height:13px;fill:none;stroke:var(--fg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ctrl select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ctrl option,.ctrl optgroup{background:#151b23;color:#f0f6fc}
+.ctrl :focus-visible{outline:2px solid var(--blue);outline-offset:2px;opacity:1}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line2)}
+.bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--tc,var(--blue)),color-mix(in srgb,var(--tc,var(--blue)) 55%,#fff));transform-origin:left;transform:scaleX(0)}
+
+/* ---------- slide typography ---------- */
+.kick{display:flex;align-items:center;gap:14px;font:600 21px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ac2)}
+.kick::before{content:"";width:40px;height:3px;border-radius:2px;background:var(--ac)}
+h1{font-size:66px;line-height:1.32;letter-spacing:-1.6px;font-weight:700;margin:0}
+.lead{font-size:30px;line-height:1.35;color:var(--soft);max-width:1650px}
+.lead b,.card p b,.say b{color:var(--fg);font-weight:650}
+.body{flex:1;min-height:0;display:grid;gap:44px;margin-top:28px;padding-bottom:30px}
+.split{grid-template-columns:calc((100% - 44px) * .4272) minmax(0,1fr)}
+.split.wide{grid-template-columns:calc((100% - 44px) * .3695) minmax(0,1fr)}
+.split.even{grid-template-columns:1fr 1fr}
+.cards{display:flex;flex-direction:column;gap:16px;min-height:0}
+.cards>.card,.cheat>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.card{position:relative;padding:16px 24px 17px;border:1px solid var(--line2);border-radius:12px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.card h3{font:600 18px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac2);margin-bottom:6px}
+.card p{font-size:26px;line-height:1.36;color:var(--soft)}
+.card code,.lead code,.say code,td code,li code{font-size:.86em;color:var(--blue2);background:var(--raised);padding:1px 7px;border-radius:5px}
+.say{font-size:26px;line-height:1.38;color:var(--soft)}
+
+/* ---------- infographic primitives ---------- */
+.viz{position:relative;min-width:0;min-height:0;border:1px solid var(--line2);border-radius:18px;overflow:hidden;
+  background:radial-gradient(600px 360px at 70% 20%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%),linear-gradient(180deg,#121821,#0d1117)}
+.viz .cap{position:absolute;left:24px;top:18px;font:600 16px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Each .cv has a fixed design size. The engine sets --k (scale) and --cy (offset under the caption) to fill its .viz. */
+.cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(var(--cy,0px)) scale(var(--k,1))}
+.cv>svg.w{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.n{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-size:22px;line-height:1.25;color:var(--fg);white-space:nowrap}
+.n small{display:block;font-size:17px;color:var(--muted)}
+.n.ac{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--raised))}
+.n.c{justify-content:center;text-align:center}
+.n svg{width:28px;height:28px;flex:none}
+.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;border-radius:15px;font:600 16px var(--mono);letter-spacing:.03em;border:1px solid currentColor;white-space:nowrap}
+.chip.ga{color:var(--green2);background:rgba(63,185,80,.12)}
+.chip.pv{color:var(--orange2);background:rgba(240,136,62,.12)}
+.chip.nw{color:var(--purple2);background:rgba(171,125,248,.12)}
+.chip.bl{color:var(--blue2);background:rgba(68,147,248,.12)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ac);flex:none}
+.wire{fill:none;stroke:var(--line);stroke-width:2.5}
+.wire.ac{stroke:color-mix(in srgb,var(--ac) 70%,transparent)}
+.wire.wd{stroke-dasharray:1 1;stroke-dashoffset:1}
+.slide.on .wire.wd{animation:draw var(--wd,.7s) var(--ease) var(--at,0s) forwards}
+.wire.wf{opacity:0}
+.slide.on .wire.wf{animation:fade var(--wd,.7s) ease var(--at,0s) forwards}
+.flow{fill:none;stroke:var(--ac2);stroke-width:3;stroke-dasharray:3 14;stroke-linecap:round;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-17}}
+.pk{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--ac2);border:3px solid var(--deep);offset-rotate:0deg;opacity:0}
+.slide.on .pk{animation:travel var(--d,2.6s) linear infinite var(--at,0s) backwards}
+@keyframes travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+
+/* terminal + code */
+.term,.code{border:1px solid var(--line);border-radius:14px;background:var(--deep);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.term .tb,.code .tb{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line2);font:500 17px var(--mono);color:var(--muted)}
+.term .tb i{width:12px;height:12px;border-radius:50%;background:#3d444d}
+.term .tb i:nth-child(1){background:#f85149}.term .tb i:nth-child(2){background:#d29922}.term .tb i:nth-child(3){background:#3fb950}
+.term .tb span,.code .tb span{margin-left:10px}
+.term pre,.code pre{padding:18px 22px;font:500 22px/1.55 var(--mono);color:var(--fg);white-space:pre}
+.term .p{color:var(--green2)}
+.term .o,.code .cm{color:var(--muted)}
+.code .k{color:var(--red2)} .code .s{color:var(--blue2)} .code .v{color:var(--orange2)} .code .f{color:var(--purple2)} .code .g{color:var(--green2)}
+.ty{display:inline-block;overflow:hidden;vertical-align:bottom;white-space:pre;width:0}
+.slide.on .ty{animation:type var(--td,1.6s) steps(var(--n,20)) var(--at,0s) forwards}
+@keyframes type{to{width:calc(var(--n) * 1ch)}}
+.caret{display:inline-block;width:.55em;height:1.05em;background:var(--fg);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- timeline reveals (CSS delays pause with the deck) ---------- */
+[data-at]{opacity:0}
+.slide.on [data-at]{animation:rise .8s var(--ease) var(--at) both}
+.slide.on [data-at].pop{animation-name:pop}
+.slide.on [data-at].fade{animation-name:fade;animation-duration:1s}
+.slide.on [data-at].left{animation-name:fromleft}
+.slide.on [data-at].right{animation-name:fromright}
+.slide.on [data-at].grow{animation-name:grow}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fromleft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes fromright{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes grow{from{opacity:0;transform:scaleY(.2);transform-origin:bottom}to{opacity:1;transform:none;transform-origin:bottom}}
+.dr{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.on .dr{animation:draw 1.3s var(--ease) var(--at,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.slide.on .pulse{animation:pulse 2.4s ease-in-out var(--at,0s) infinite}
+@keyframes pulse{0%,100%{border-color:var(--line)}50%{border-color:var(--ac2)}}
+.slide.on .spin{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.slide.on .float{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* a pause freezes every animation and delay on the stage */
+body.paused #stage *,body.paused #stage *::before,body.paused #stage *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.slide.on .pk,.slide.on .flow{animation:none;opacity:1}}
+
+/* ---------- tall or square screens: stack the columns ---------- */
+#stage.tall .split:not(.even),#stage.tall .hero .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#stage.tall .split.even{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}
+#stage.tall .cards,#stage.tall .cheat{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#stage.tall .cmd{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#stage.tall .rail li:not(.cur){gap:0;font-size:0;padding:0 10px}
+
+/* ---------- slide-specific blocks are added below ---------- */
+/* ===== shared slide blocks ===== */
+.kick .chip{margin-left:10px;letter-spacing:.03em}
+.kick em{font-style:normal;color:var(--muted);margin-left:auto;letter-spacing:.06em}
+.cv{--x:0}
+.lbl{position:absolute;font:600 16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.lbl.ac{color:var(--ac2)}
+.ok,.no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:none}
+.ok{background:rgba(63,185,80,.18);color:var(--green2)}
+.no{background:rgba(248,81,73,.18);color:var(--red2)}
+.ok svg,.no svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spn{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ac2);flex:none}
+.slide.on .spn{animation:spin 1s linear infinite}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font:600 15px var(--mono);background:var(--raised);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.tag.ac{border-color:var(--ac);color:var(--ac2);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.tag.g{border-color:var(--green);color:var(--green2);background:rgba(63,185,80,.12)}
+.tag.r{border-color:var(--red);color:var(--red2);background:rgba(248,81,73,.12)}
+.tag.o{border-color:var(--orange);color:var(--orange2);background:rgba(240,136,62,.12)}
+.box{position:absolute;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.box>.bh{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-bottom:1px solid var(--line2);background:var(--raised);font:600 16px var(--mono);color:var(--soft);white-space:nowrap}
+.box>.bh i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.box>.bh i:first-child{background:#f85149}.box>.bh i:nth-child(2){background:#d29922}.box>.bh i:nth-child(3){background:#3fb950}
+.mono{font-family:var(--mono)}
+.big{font-size:22px}
+.muted{color:var(--muted)}
+
+/* grid of feature tiles (full-width slides) */
+.tiles{display:grid;gap:18px;min-height:0}
+.tile{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 26px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden}
+.tile .th{display:flex;align-items:center;gap:12px}
+.tile .th svg{width:32px;height:32px;color:var(--ac2);flex:none}
+.tile h3{font-size:30px;line-height:1.3;letter-spacing:-.4px;font-weight:650}
+.tile .th .chip{margin-left:auto}
+.tile p{font-size:25px;line-height:1.38;color:var(--soft)}
+.tile p code{font-size:.86em;color:var(--blue2);background:var(--raised);padding:1px 6px;border-radius:5px}
+
+/* terminal-left, panel-right command slides */
+.cmd{display:grid;grid-template-columns:1fr 560px;gap:36px;flex:1;min-height:0;margin-top:26px;padding-bottom:30px}
+.cmd .term pre{font-size:23px;line-height:1.62}
+.cheat{display:flex;flex-direction:column;gap:14px;min-height:0}
+.cheat .card p{font-size:23px}
+.cheat .card h3{font-size:17px}
+.kv{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:6px;font-size:22px;line-height:1.35;color:var(--soft)}
+.kv code{font:600 20px var(--mono);color:var(--ac2);background:none;padding:0;white-space:nowrap}
+
+/* ===== welcome ===== */
+.hero .body{grid-template-columns:740px 1fr;align-items:center;margin-top:0;gap:60px}
+.hero h1{font-size:100px;line-height:1.1;letter-spacing:-3px;margin:20px 0 22px}
+.hero h1 span{color:var(--blue2)}
+.hero .lead{font-size:32px}
+.hero .say{margin-top:34px;display:flex;align-items:center;gap:14px;font-size:27px}
+.hero .say .dot{background:var(--green)}
+.agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.agenda li{position:relative;padding:22px 24px 24px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);overflow:hidden;min-height:176px}
+.agenda b{display:inline-grid;place-items:center;height:30px;padding:0 10px;border-radius:8px;font:700 18px var(--mono);color:var(--deep);background:var(--c2)}
+.agenda h3{font-size:31px;line-height:1.12;margin:8px 0 8px;letter-spacing:-.5px}
+.agenda p{font-size:21px;line-height:1.35;color:var(--muted)}
+
+/* ===== closing ===== */
+.close .body{grid-template-columns:1fr 1fr;gap:44px}
+.qs{display:flex;flex-direction:column;gap:14px}
+.qs li{display:flex;gap:16px;align-items:flex-start;padding:16px 22px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);font-size:25px;line-height:1.35;color:var(--soft)}
+.qs li b{font:600 18px var(--mono);color:var(--c2,var(--blue2));min-width:34px;margin-top:4px}
+.links .card p{font:500 23px/1.5 var(--mono);color:var(--blue2)}
+
+/* ===== extra timeline helpers ===== */
+/* data-to: show at --at, hide at --to.  .out: visible, hide at --to.  .hop: move by --x1/--y1 at --h1, then --x2/--y2 at --h2 */
+.slide.on [data-at][data-to]{animation:rise .8s var(--ease) var(--at) both,out .5s var(--ease) var(--to) forwards}
+.slide.on [data-at][data-to].pop{animation-name:pop,out}
+.slide.on [data-at][data-to].fade{animation-name:fade,out}
+.slide.on .out{animation:out .5s var(--ease) var(--to) forwards}
+@keyframes out{from{opacity:1}to{opacity:0;visibility:hidden}}
+.slide.on .hop{animation:hop1 .9s var(--ease) var(--h1) forwards}
+.slide.on .hop.two{animation:hop1 .9s var(--ease) var(--h1) forwards,hop2 .9s var(--ease) var(--h2) forwards}
+@keyframes hop1{to{translate:var(--x1,0) var(--y1,0)}}
+@keyframes hop2{from{translate:var(--x1,0) var(--y1,0)}to{translate:var(--x2,0) var(--y2,0)}}
+.sw{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;overflow:clip;overflow-clip-margin:8px}
+.sw>*{grid-area:1/1}
+.swp{display:inline-grid;justify-items:start}
+.swp>*{grid-area:1/1}
+.tag.m{border-color:var(--purple);color:var(--purple2);background:rgba(171,125,248,.14)}
+.tag.b{border-color:var(--blue);color:var(--blue2);background:rgba(68,147,248,.12)}
+.tog{position:relative;width:46px;height:26px;border-radius:13px;background:var(--line);flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--fg)}
+.slide.on .tog{animation:togbg .4s var(--ease) var(--at) forwards}
+.slide.on .tog::after{animation:togk .4s var(--ease) var(--at) forwards}
+@keyframes togbg{to{background:var(--green)}}
+@keyframes togk{to{transform:translateX(20px)}}
+.cur-ic{position:absolute;width:30px;height:30px;color:var(--fg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.cur-ic svg{width:30px;height:30px;fill:var(--fg);stroke:var(--deep);stroke-width:1.4}
+
+/* window mock */
+.win{left:26px;right:26px;top:58px;bottom:26px;display:flex;flex-direction:column}
+.win>.bh .ttl{margin-left:12px}
+.wb{flex:1;display:flex;min-height:0;position:relative}
+.wside{width:268px;flex:none;border-right:1px solid var(--line2);background:var(--bg);padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+.wside .lbl{position:static;padding:4px 10px 8px}
+.srow{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:8px;font-size:19px;color:var(--soft);white-space:nowrap}
+.srow.cur{background:var(--raised);color:var(--fg)}
+.srow svg.ic{width:20px;height:20px;color:var(--muted);margin-left:auto}
+.wmain{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.prompt{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--deep);font:500 21px var(--mono);color:var(--fg)}
+.prompt .ic{width:22px;height:22px;color:var(--ac2);flex:none}
+.step{display:flex;align-items:center;gap:12px;font-size:21px;color:var(--soft)}
+.step code{font:500 19px var(--mono);color:var(--blue2)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.statusbar{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line2);font:500 18px var(--mono);color:var(--muted)}
+.statusbar b{color:var(--ac2);font-weight:600}
+.card code{white-space:nowrap}
+.cur-ic svg{display:block}
+.box>.bh .ic{width:18px;height:18px;flex:none;color:var(--ac2)}
+.sw>*{display:grid;place-items:center}
+
+/* ===== T1 app ===== */
+.prc{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--raised);font-size:21px}
+.prc>svg.ic{width:26px;height:26px;color:var(--green2);flex:none}
+.prc small{display:block;font-size:16px;color:var(--muted)}
+.prc .swp{margin-left:auto}
+.am{font-size:19px;gap:12px}.am b{font-weight:650}.am .muted{font-size:17px}
+.row .tag .ok{width:18px;height:18px;margin-left:6px}.row .tag .ok svg{width:11px;height:11px}
+/* canvas */
+.cvlog{width:330px;flex:none;border-right:1px solid var(--line2);background:var(--bg);padding:14px 14px;display:flex;flex-direction:column;gap:10px}
+.cvlog .lbl{position:static;padding:2px 4px 4px}
+.cvlog p{font:500 18px/1.35 var(--mono);color:var(--soft);padding:9px 12px;border-radius:8px;background:var(--raised);border:1px solid var(--line2)}
+.cvlog p b{display:block;font:600 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac2)}
+.cvlog p.u{border-color:var(--orange)}.cvlog p.u b{color:var(--orange2)}
+.cvpane{flex:1;min-width:0;padding:16px 20px}
+.cvhead{display:flex;align-items:center;gap:10px;font:600 18px var(--mono);color:var(--soft);margin-bottom:16px}
+.cvhead .ic{width:22px;height:22px;color:var(--ac2)}
+.kb{position:relative;width:570px;height:420px}
+.kcol{position:absolute;top:0;width:182px;height:420px;border-radius:10px;background:var(--bg);border:1px solid var(--line2)}
+.kcol span{display:block;padding:8px 12px;font:600 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kc{position:absolute;width:170px;height:72px;margin-left:6px;font-size:19px;line-height:1.2;color:var(--fg)}
+.kc,.kin{display:flex;flex-direction:column;justify-content:center;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised)}
+.kc:has(.kin){padding:0;border:0;background:none}
+.kin{width:100%;height:100%}
+.kc b,.kin b{font:600 14px var(--mono);color:var(--ac2)}
+/* projects */
+.pj-repos{margin-left:auto;display:flex;gap:6px}
+.pj-tabs{position:relative;display:flex;height:48px;border-bottom:1px solid var(--line2);padding:0 24px}
+.pj-tabs span{width:190px;display:grid;place-items:center;font-size:19px;font-weight:600;color:var(--soft)}
+.pj-tabs i{position:absolute;left:24px;bottom:-1px;width:190px;height:3px;border-radius:2px;background:var(--ac)}
+.pj{position:absolute;inset:18px 24px}
+.pcol{position:absolute;top:0;width:210px;height:300px;border-radius:10px;background:var(--bg);border:1px solid var(--line2)}
+.pcol span{display:block;padding:9px 12px;font:600 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ps{position:absolute;width:198px;height:72px;margin-left:6px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--raised);font-size:18px;line-height:1.2}
+.steer{position:absolute;left:0;top:322px;width:560px;padding:14px 18px;border:1px solid var(--ac);border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--panel));font-size:20px}
+.steer b{display:block;font:600 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac2);margin-bottom:4px}
+.steer .ty{font-family:var(--mono)}
+.lib{display:flex;flex-direction:column;gap:12px}
+.lib .lbl{position:static;margin-top:4px}
+.fl{display:flex;align-items:center;gap:14px;height:60px;padding:0 18px;border:1px solid var(--line2);border-radius:10px;background:var(--raised);font:500 20px var(--mono)}
+.fl .ic{width:24px;height:24px;color:var(--ac2)}
+.fl span{margin-left:auto;font:500 17px var(--sans);color:var(--muted)}
+/* automations */
+.au{position:absolute;width:270px;padding:16px 18px;border:1px solid var(--ac);border-radius:14px;background:color-mix(in srgb,var(--ac) 12%,var(--raised));display:flex;flex-direction:column;gap:12px}
+.auh{display:flex;align-items:center;gap:10px;font-size:21px}.auh .ic{width:24px;height:24px;color:var(--ac2)}
+.au p{font-size:18px;line-height:1.35;color:var(--soft)}
+.au .tag .ic{width:16px;height:16px;margin-right:5px}
+.aurun{display:flex;align-items:center;gap:8px;font-size:18px;padding-top:10px;border-top:1px solid var(--line2)}
+.limit{position:absolute;left:0;top:470px;width:930px;display:flex;flex-direction:column;gap:10px;font-size:19px}
+.limit .muted{font-size:17px}
+.lbar{position:relative;height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.lbar i{position:absolute;left:0;top:0;bottom:0;width:15%;background:color-mix(in srgb,var(--ac) 55%,transparent);transform-origin:left;transform:scaleX(0)}
+.slide.on .lbar i{animation:fillx 2.4s var(--ease) var(--at) forwards}
+@keyframes fillx{to{transform:scaleX(1)}}
+.lbar span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:500 16px var(--mono);color:var(--fg)}
+/* computer use */
+.legacy{background:#1b2029}
+.legacy .ttl{margin-left:12px}
+.frm{display:grid;grid-template-columns:130px 1fr;gap:22px 16px;align-items:center;padding:34px 36px 0}
+.frm label{font-size:20px;color:var(--soft)}
+.fld{height:54px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--deep);font:500 21px var(--mono)}
+.save{position:absolute;right:36px;top:318px;width:150px;height:54px;display:grid;place-items:center;border-radius:8px;background:var(--green);color:#fff;font-size:21px;font-weight:650}
+.appr{position:absolute;left:36px;right:36px;top:400px;display:flex;gap:14px;padding:16px 18px;border:1px solid var(--orange);border-radius:12px;background:#2a2116;font-size:20px}
+.appr>.ic{width:28px;height:28px;color:var(--orange2);flex:none}
+.appr .row{margin-top:10px}
+.slide.on .allow{animation:press .4s var(--ease) var(--at) forwards}
+@keyframes press{to{background:var(--green);color:var(--deep)}}
+.saved{position:absolute;left:36px;right:36px;top:400px;display:flex;align-items:center;gap:12px;padding:18px;border:1px solid var(--green);border-radius:12px;background:rgba(63,185,80,.12);font-size:21px}
+.agentcur{left:0;top:0;display:flex;align-items:flex-start;gap:4px;width:auto;opacity:0}
+.agentcur span{margin-top:22px;padding:2px 8px;border-radius:6px;background:var(--ac);color:#fff;font:600 14px var(--sans);filter:none}
+.slide.on .agentcur{animation:cupath 14s linear 0s forwards}
+@keyframes cupath{
+  0%{opacity:0;translate:300px 480px}7%{opacity:1;translate:300px 480px}10%{translate:300px 480px}
+  15.7%{translate:230px 100px}24.3%{translate:230px 100px}30%{translate:230px 176px}38.6%{translate:230px 176px}
+  44.3%{translate:230px 252px}51.4%{translate:230px 252px}58.6%{translate:480px 340px}
+  89%{translate:480px 340px;scale:1}90.5%{scale:.8}92%{scale:1}100%{opacity:1;translate:480px 340px}}
+.loop{position:absolute;width:240px;height:240px}
+.ln{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--ac);background:var(--raised);font-size:18px;white-space:nowrap}
+.ln .ic{width:20px;height:20px;color:var(--ac2)}
+.stopkey{position:absolute;width:280px;font-size:20px;line-height:1.4;color:var(--soft)}
+kbd{display:inline-block;margin-right:10px;padding:2px 10px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--raised);font:600 18px var(--mono);color:var(--fg)}
+/* more tiles */
+.mini{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mini .tag{height:40px;font-size:19px;padding:0 14px}
+.mini .tag .ic{width:16px;height:16px;margin-right:6px}
+.mini .tag .ok{width:18px;height:18px;margin-left:6px}.mini .tag .ok svg{width:11px;height:11px}
+.wave{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 6px}
+.wave i{width:5px;height:12px;border-radius:3px;background:var(--ac2)}
+.slide.on .wave i{animation:wv 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s!important}.wave i:nth-child(3){animation-delay:.3s!important}.wave i:nth-child(4){animation-delay:.45s!important}.wave i:nth-child(5){animation-delay:.6s!important}.wave i:nth-child(6){animation-delay:.75s!important}.wave i:nth-child(7){animation-delay:.9s!important}
+@keyframes wv{50%{height:28px}}
+
+/* ===== T2 Fusion ===== */
+.fprompt{position:absolute;left:0;top:0;width:930px;height:62px;display:flex;align-items:center;gap:14px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--deep);font:500 22px var(--mono)}
+.fprompt .ic{width:24px;height:24px;color:var(--ac2);flex:none}
+.fr b{font-size:23px}
+.fans{position:absolute;left:0;top:400px;width:930px;height:180px;padding:16px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.fah{display:flex;align-items:center;gap:10px;font-size:21px}.fah .ic{width:22px;height:22px;color:var(--ac2)}
+.fans p{font-size:21px;line-height:1.4;color:var(--soft)}
+.fans p code{font:500 18px var(--mono);color:var(--blue2);background:var(--raised);padding:1px 6px;border-radius:5px}
+.ffoot{margin-top:auto;display:flex;align-items:center;gap:14px}
+.ftier{font:600 17px var(--mono);color:var(--ac2);text-decoration:underline dotted;text-underline-offset:4px}
+.ftip{padding:5px 12px;border-radius:8px;background:var(--raised);border:1px solid var(--ac);font:500 17px var(--mono);color:var(--fg)}
+.fcur{left:150px;top:150px}
+.pats{grid-template-columns:repeat(3,1fr);gap:22px}
+.pat{gap:14px}
+.pd{position:relative;flex:1;min-height:250px;overflow:hidden;border-radius:12px;background:var(--bg);border:1px solid var(--line2)}
+.pd .n{font-size:20px;padding:12px 10px}
+.n.dash{border-style:dashed;color:var(--muted);background:transparent}
+.best{font-size:22px;color:var(--soft)}.best b{font:600 16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac2);margin-right:10px}
+.tiers{position:absolute;inset:62px 26px 24px;display:flex;flex-direction:column;gap:16px}
+.tier{flex:1;align-content:center;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:16px;row-gap:6px;padding:18px 22px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.tn{display:flex;align-items:center;gap:16px}.tn b{font-size:32px;letter-spacing:-.5px}
+.tier p{grid-row:2;font-size:23px;color:var(--soft)}
+.tier .tag{grid-column:2;grid-row:1/3;align-self:center;height:32px;font-size:16px}
+.meter{display:flex;gap:5px}
+.meter i{width:26px;height:12px;border-radius:3px;background:var(--line2)}
+.slide.on .meter i[style]{animation:mfill .4s var(--ease) var(--at) forwards}
+@keyframes mfill{to{background:var(--ac2)}}
+.hint{margin-top:4px;display:flex;align-items:center;gap:12px;font-size:21px;color:var(--soft)}
+.hint .ic{width:26px;height:26px;color:var(--ac2);flex:none}
+.eff{position:absolute;inset:62px 30px 24px;display:flex;flex-direction:column;gap:14px}
+.eff>:not(.crl){flex-shrink:0}
+.eh{display:flex;align-items:baseline;gap:14px}.eh b{font-size:27px}.eh .muted{font-size:19px}
+.slider{position:relative;height:84px;margin:0 30px}
+.track{position:absolute;left:0;right:0;top:20px;height:8px;border-radius:4px;background:var(--line2);overflow:hidden}
+.track i{position:absolute;inset:0;background:var(--ac);transform-origin:left;transform:scaleX(0)}
+.slide.on .track i{animation:trk 1.4s var(--ease) 2.4s forwards}
+@keyframes trk{to{transform:scaleX(.5)}}
+.knob{position:absolute;left:0;top:10px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--fg);border:4px solid var(--ac)}
+.slide.on .knob{animation:knb 1.4s var(--ease) 2.4s forwards}
+@keyframes knb{to{left:50%}}
+.stops{position:absolute;left:0;right:0;top:48px;display:flex;justify-content:space-between}
+.stops span{width:0;display:flex;justify-content:center;font:600 18px var(--mono);color:var(--muted)}
+.ends{display:flex;justify-content:space-between;font-size:18px;color:var(--muted)}
+.effcmd{display:flex;align-items:center;gap:14px;font-size:20px}
+.effcmd code{font:600 20px var(--mono);color:var(--ac2);background:var(--raised);padding:6px 12px;border-radius:8px}
+.crl{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px}
+.cr{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px 10px;padding:12px 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.cr b{font-size:23px}.cr>span:last-child{width:100%;font-size:19px;color:var(--soft)}
+.cr .chip{height:24px;font-size:13px;padding:0 9px}
+.cr.on{border-color:var(--ac)}
+.ex{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:var(--deep);border:1px solid var(--line2);font:500 20px var(--mono);color:var(--soft)}
+.ex .ic{width:22px;height:22px;color:var(--ac2);flex:none}
+.fz .term pre{font-size:25px;line-height:1.72}
+/* tall screens: one pattern per row, diagram on the right */
+#stage.tall .pats{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+#stage.tall .pat{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:10px 26px}
+#stage.tall .pat>*{grid-column:1}
+#stage.tall .pat>.pd{grid-column:2;grid-row:1/-1;min-height:0}
+#stage.tall .eff{gap:10px}
+
+/* ===== T3 Customize ===== */
+.tree-p{display:flex;flex-direction:column}
+.tree{padding:22px 26px;display:flex;flex-direction:column;gap:10px;font:500 24px var(--mono);color:var(--soft)}
+.tl{white-space:pre;padding:6px 12px;border-radius:8px;border:1px solid transparent}
+.slide.on .tl.hl{animation:hlx 3.4s var(--ease) var(--at) both}
+@keyframes hlx{0%,100%{background:transparent;color:var(--soft);border-color:transparent}12%,85%{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--fg);border-color:var(--ac)}}
+.prim{display:flex;flex-direction:column;gap:10px}
+.ph,.pr{display:grid;grid-template-columns:330px 1fr 300px;align-items:center;gap:20px}
+.ph{padding:0 24px;font:600 16px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pr{flex:1;padding:0 24px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.pr b{display:flex;align-items:center;gap:14px;font-size:28px}.pr b .ic{width:30px;height:30px;color:var(--ac2)}
+.pr>span:not(.tag){font-size:24px;color:var(--soft)}
+.pr .tag{justify-self:start;font-size:18px}
+.ir{position:absolute;left:0;width:560px;height:64px;display:flex;align-items:center;gap:14px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.ir>.ic{width:24px;height:24px;color:var(--ac2);flex:none}
+.ir b{display:block;font:600 20px var(--mono)}.ir small{display:block;font:500 16px var(--mono);color:var(--muted)}
+.ir .st{margin-left:auto}
+.ir.dim{opacity:.55}
+.slide.on .ir.dim{animation:dimx .4s 5.2s forwards}
+@keyframes dimx{to{opacity:.4;border-style:dashed}}
+.pick{padding:14px;display:flex;flex-direction:column;gap:8px}
+.pi{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:10px;font:500 21px var(--mono);color:var(--soft)}
+.pi .ic{width:22px;height:22px}
+.pi{border:1px solid transparent}
+.slide.on .pi.sel{animation:psel .4s var(--ease) var(--at) forwards}
+@keyframes psel{to{background:color-mix(in srgb,var(--ac) 20%,var(--panel));border-color:var(--ac);color:var(--fg)}}
+.tools{padding:18px;display:flex;flex-wrap:wrap;gap:10px}
+.note{padding:0 18px;font-size:21px;color:var(--soft)}
+.sk{position:absolute;left:0;width:580px;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.sk .ic{width:22px;height:22px;color:var(--ac2);flex:none}
+.sk b{font:600 20px var(--mono);width:180px;flex:none}.sk span{font-size:19px;color:var(--muted)}
+.sk.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--panel))}.sk.on span{color:var(--soft)}.sk.on .ok{margin-left:auto}
+.skb{position:absolute;left:24px;top:386px;width:556px;height:204px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--ac);border-top:0;border-radius:0 0 12px 12px;background:var(--bg);transform-origin:top}
+.skf{display:flex;align-items:center;gap:12px;height:50px;padding:0 12px;border-radius:8px;background:var(--panel)}
+.skf .ic{width:20px;height:20px;color:var(--ac2)}.skf b{font:600 18px var(--mono)}.skf span{margin-left:auto;font-size:18px;color:var(--muted)}
+.ctxm{position:absolute;left:640px;top:120px;width:290px;height:470px;padding:20px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.ctxm b{font-size:23px}
+.cbar{position:relative;flex:1;border-radius:10px;background:var(--bg);border:1px solid var(--line2);overflow:hidden}
+.cbar i{position:absolute;left:0;right:0;bottom:0;transform-origin:bottom;transform:scaleY(0)}
+.cbar .c1{height:8%;background:var(--ac)}
+.cbar .c2{bottom:8%;height:30%;background:var(--ac2)}
+.slide.on .cbar .c1{animation:gy .6s var(--ease) 2.2s forwards}
+.slide.on .cbar .c2{animation:gy .8s var(--ease) 7.2s forwards}
+@keyframes gy{to{transform:scaleY(1)}}
+.cl{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--soft)}
+.cl span{width:16px;height:16px;border-radius:4px}.d1{background:var(--ac)}.d2{background:var(--ac2)}
+.ctxm p{font-size:18px}
+.lev{position:absolute;left:0;width:330px;height:56px;display:flex;align-items:center;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);font:600 20px var(--mono);color:var(--soft)}
+.lev.on{border-color:var(--ac);color:var(--fg);background:color-mix(in srgb,var(--ac) 18%,var(--panel))}
+code.cc{font:600 21px var(--mono);color:var(--fg)}
+.bdl{padding:18px;display:flex;flex-direction:column;gap:12px}
+.bdi{display:flex;align-items:center;gap:12px;height:70px;padding:0 16px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font:500 21px var(--mono)}
+.bdi .ic{width:22px;height:22px;color:var(--ac2)}.bdi .tag{margin-left:auto}
+.hk pre{font-size:19px;line-height:1.5;padding:14px 18px}
+.pt pre{font-size:21px;line-height:1.5;padding:14px 18px}
+
+/* ===== T4 Orchestration ===== */
+.tk{position:absolute;width:270px;height:70px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 18px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.tk b{font-size:22px}
+.pd0{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted)}
+.legend{position:absolute;right:0;bottom:0;display:flex;gap:18px;font:500 16px var(--mono);color:var(--muted)}
+.legend>span{display:flex;align-items:center;gap:8px}
+.legend .pd0{width:14px;height:14px}
+.opat{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px}
+.op{gap:10px}
+.opb{flex:1;display:grid;grid-template-columns:1fr 410px;gap:24px;align-items:center}
+.opb>div:first-child{display:flex;flex-direction:column;gap:16px}
+.opb .cv{position:relative;left:auto;top:auto;transform:none}
+.use{font-size:22px!important;color:var(--soft)}.use b{display:block;font:600 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac2);margin-bottom:4px}
+.op .n{font-size:19px;padding:12px 8px}
+.stg{position:absolute;left:0;top:70px;width:85px;height:50px;border:2px solid var(--ac2);border-radius:10px}
+.slide.on .stg{animation:stgx 6s steps(1) var(--at) infinite}
+@keyframes stgx{0%{left:0}25%{left:105px}50%{left:210px}75%{left:315px}}
+.ch{width:290px;height:280px}
+.cs{padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cs .tag{font-size:18px}
+.cr2{display:flex;align-items:center;gap:10px;font-size:20px;color:var(--soft)}
+.cr2.say{font-style:italic}
+/* tall screens: text above the diagram */
+#stage.tall .opb{grid-template-columns:1fr;gap:14px}
+#stage.tall .opb .cv{justify-self:center}
+
+/* ===== T5 Stacked PRs ===== */
+.gn{fill:var(--raised);stroke:var(--ac2);stroke-width:3}
+.gn.tr{stroke:var(--muted)}
+.lay{width:360px;height:80px}
+.lay b{font:600 21px var(--mono)}
+.lay .tag{margin-left:auto}
+.lay.tr{background:var(--panel);color:var(--muted)}
+.lay.tr b{color:var(--soft)}
+.prn{width:300px;height:80px}
+.prn b{font-size:22px}
+.prn small{font:500 15px var(--mono)}
+.prn .sw{margin-left:auto}
+.tick{width:930px;height:64px;font:500 21px var(--mono)}
+.tick svg{color:var(--ac2)}
+.tick .swp>span{white-space:nowrap}
+.tick .p{color:var(--green2);font-weight:600}
+.tick i{font-style:normal;color:var(--muted);margin-left:14px;font-size:18px}
+.sbk{position:absolute;top:496px;width:296px;height:94px;display:flex;align-items:center;gap:16px;padding:0 20px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.sbk b{font-size:44px;line-height:1.32;flex:none;font-weight:700;color:var(--ac2);letter-spacing:-1px}
+.sbk span{font-size:18px;line-height:1.25;color:var(--soft)}
+.prh{position:absolute;left:28px;top:66px;display:flex;align-items:center;gap:12px;font-size:28px}
+.prh svg{width:28px;height:28px;color:var(--green2)}
+.prb{position:absolute;left:68px;top:112px;font:500 18px var(--mono);color:var(--muted)}
+.smap{position:absolute;left:28px;top:160px;width:874px;height:262px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.smh{display:flex;align-items:center;gap:12px;height:50px;padding:0 20px;border-bottom:1px solid var(--line2);font:600 17px var(--mono);color:var(--soft)}
+.smh svg{width:20px;height:20px;color:var(--ac2)}
+.kys{margin-left:auto;padding:3px 10px;border:1px solid var(--line);border-radius:6px;font:600 15px var(--mono);color:var(--soft);background:var(--raised)}
+.sr{display:flex;align-items:center;gap:16px;height:70px;padding:0 20px;border-top:1px solid var(--line2);font-size:22px}
+.sr:nth-of-type(3){border-top:0}
+.sr b{font:600 19px var(--mono);color:var(--muted);width:36px}
+.sr span{font-family:var(--mono)}
+.sr em{font:normal 600 14px var(--mono);color:var(--ac2);border:1px solid var(--ac);border-radius:10px;padding:1px 8px}
+.sr .swp{margin-left:auto;justify-items:end;overflow:clip;overflow-clip-margin:4px}
+.sr .tag{font-size:16px}
+.jk{position:absolute;left:4px;right:4px;top:52px;height:66px;border:2px solid var(--ac2);border-radius:10px;pointer-events:none}
+.slide.on .jk{animation:jkm 3.6s steps(1) 2.4s forwards}
+@keyframes jkm{0%{top:52px}25%{top:122px}50%{top:192px}75%{top:122px}100%{top:52px}}
+.btn,.btn2{position:absolute;top:462px;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:10px;font-size:21px;font-weight:600}
+.btn svg,.btn2 svg{width:22px;height:22px}
+.btn2{left:28px;width:230px;background:var(--raised);border:1px solid var(--line);color:var(--fg)}
+.btn{left:278px;width:290px;background:#238636;border:1px solid rgba(240,246,252,.12);color:#fff}
+.slide.on .clk{animation:rise .8s var(--ease) var(--at) both,clk .5s var(--ease) var(--c)}
+@keyframes clk{50%{scale:.92;filter:brightness(1.4)}}
+.mq{position:absolute;left:592px;top:474px;display:flex;align-items:center;gap:10px;font-size:20px;color:var(--soft)}
+
+</style>
+</head>
+<body>
+<div id="stage" role="region" aria-roledescription="slide deck" aria-label="GitHub Copilot booth loop">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+      <span>GitHub Copilot</span><span class="sep"></span><span class="ev">What’s new · December 2026</span>
+    </div>
+    <div class="ask"><i></i>Questions about a topic? Ask the team at the booth</div>
+  </header>
+
+  <main id="slides">
+<!-- ===================== WELCOME ===================== -->
+<section class="slide hero" data-dur="28" data-title="Welcome">
+  <div class="body">
+    <div>
+      <div class="kick" data-at style="--at:.1s">Booth loop · 9 topics</div>
+      <h1 data-at style="--at:.3s">What’s new in <span>GitHub Copilot</span></h1>
+      <p class="lead" data-at style="--at:.7s">The newest Copilot features, with a short animation that shows how each one works.</p>
+      <p class="say" data-at style="--at:1.1s"><span class="dot"></span>Watch a topic, then ask the team your questions.</p>
+    </div>
+    <ol class="agenda">
+      <li class="pop" data-at style="--c:var(--blue);--c2:var(--blue2);--at:1.4s"><b>01</b><h3>Copilot app</h3><p>Canvases, projects, automations, computer use</p></li>
+      <li class="pop" data-at style="--c:var(--purple);--c2:var(--purple2);--at:1.6s"><b>02</b><h3>Copilot Fusion</h3><p>Effort levels and execution patterns</p></li>
+      <li class="pop" data-at style="--c:var(--green);--c2:var(--green2);--at:1.8s"><b>03</b><h3>Customize</h3><p>Instructions, agents, skills, MCP, hooks</p></li>
+      <li class="pop" data-at style="--c:var(--orange);--c2:var(--orange2);--at:2s"><b>04</b><h3>Orchestration</h3><p>Multi-agent patterns: when and how</p></li>
+      <li class="pop" data-at style="--c:var(--pink);--c2:var(--pink2);--at:2.2s"><b>05</b><h3>Stacked PRs</h3><p>Small, dependent PRs with <code>gh stack</code></p></li>
+      <li class="pop" data-at style="--c:var(--yellow);--c2:var(--yellow2);--at:2.4s"><b>06</b><h3>Agentic Workflows</h3><p>Markdown workflows with <code>gh aw</code></p></li>
+      <li class="pop" data-at style="--c:var(--teal);--c2:var(--teal2);--at:2.6s"><b>07</b><h3>Surfaces &amp; AHP</h3><p>Every surface, one harness, one protocol</p></li>
+      <li class="pop" data-at style="--c:var(--purple);--c2:var(--purple2);--at:2.8s"><b>08</b><h3>Universe 2026</h3><p>Recap of the main announcements</p></li>
+      <li class="pop" data-at style="--c:var(--red);--c2:var(--red2);--at:3s"><b>09</b><h3>Security</h3><p>Recent GitHub Advanced Security news</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== T1 COPILOT APP ===================== -->
+<section class="slide" data-t="1" data-title="Copilot app">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app <span class="chip ga">GA · 17 Jun 2026</span></div>
+  <h1 data-at style="--at:.25s">Copilot app</h1>
+  <p class="lead" data-at style="--at:.45s">A desktop app that runs many agent sessions in parallel, from prompt to merged PR.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A desktop app for agent work, built on Copilot CLI. It runs on <b>macOS, Windows and Linux</b>.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>On <b>this computer</b> (new worktree or current checkout) or in a GitHub <b>cloud</b> sandbox.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Select a mode: <b>Interactive, Plan or Autopilot</b>. Type <code>#</code> for issues, <code>@</code> for files, <code>/</code> for commands.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Many tasks at the same time, each on its own branch, through to a merged pull request.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">One session, from prompt to merge</div>
+      <div class="box win">
+        <div class="bh"><i></i><i></i><i></i><span class="ttl">GitHub Copilot</span></div>
+        <div class="wb">
+          <div class="wside">
+            <div class="lbl">Sessions</div>
+            <div class="srow cur"><span class="sw"><span class="spn out" style="--to:15s"></span><span data-at class="pop" style="--at:15s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span>Fix flaky login test</div>
+            <div class="srow"><span class="sw"><span class="spn"></span></span>Add dark mode <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+            <div class="srow"><span class="sw"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span>Update README <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+            <div class="srow" data-at style="--at:9s"><span class="sw"><span class="spn"></span></span>Triage issues <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div>
+          </div>
+          <div class="wmain">
+            <div class="row"><span class="tag ac">Autopilot</span><span class="tag">This computer</span><span class="tag">New worktree</span></div>
+            <div class="prompt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ty" style="--at:1.2s">Fix the flaky login test #128</span></div>
+            <div class="step" data-at style="--at:3.4s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Plan: 3 steps</div>
+            <div class="step" data-at style="--at:5s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Edit <code>tests/login.spec.ts</code></div>
+            <div class="step" data-at style="--at:6.6s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Run tests: 42 passed</div>
+            <div class="prc" data-at style="--at:8.4s">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg><div><b>#142</b> Fix flaky login test<small>Opened by Copilot</small></div>
+              <span class="swp"><span class="tag g out" style="--to:15s">Open</span><span class="tag m pop" data-at style="--at:15s">Merged</span></span>
+            </div>
+            <div class="row am" data-at style="--at:10s"><span class="tog" style="--at:10.6s"></span><b>Agent Merge</b><span class="muted">fixes comments, checks and conflicts, then merges</span></div>
+            <div class="row" data-at style="--at:12s"><span class="tag">review <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag">checks <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag">conflicts <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+            <div class="statusbar">Download: <b>gh.io/app</b><span>·</span>Free on all plans</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="1" data-title="Canvases">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app</div>
+  <h1 data-at style="--at:.25s">Canvases</h1>
+  <p class="lead" data-at style="--at:.45s">A shared, interactive surface where you and the agent work on the same artifact.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A side panel for one work artifact: a board, a live preview, a document or a list of findings.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>How</h3><p>In a session, select <b>+ → Canvas</b>. Get more canvases in <b>Customize → Canvas</b>.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>Build your own</h3><p>Ask <code>/create-canvas</code>. Save it in <code>.github/extensions</code> for the team or <code>~/.copilot/extensions</code> for you.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>The agent calls canvas actions and you edit the same view. Both see each change.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Agent and user on one board</div>
+      <div class="box win">
+        <div class="bh"><i></i><i></i><i></i><span class="ttl">Session · Sprint planning</span></div>
+        <div class="wb">
+          <div class="cvlog">
+            <div class="lbl">Agent tool calls</div>
+            <p data-at style="--at:1.6s"><b>agent</b>get_board()</p>
+            <p data-at style="--at:4s"><b>agent</b>add_card("Flaky test")</p>
+            <p data-at style="--at:7s"><b>agent</b>move_card(3, "Doing")</p>
+            <p data-at style="--at:12s"><b>agent</b>move_card(3, "Done")</p>
+            <p class="u" data-at style="--at:17.8s"><b>you</b>dragged #5 to Doing</p>
+            <p data-at style="--at:20s"><b>agent</b>get_board() sees #5</p>
+          </div>
+          <div class="cvpane">
+            <div class="cvhead"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Canvas · Sprint board</div>
+            <div class="kb">
+              <div class="kcol" style="left:0"><span>To do</span></div>
+              <div class="kcol" style="left:194px"><span>Doing</span></div>
+              <div class="kcol" style="left:388px"><span>Done</span></div>
+              <div class="kc hop two" style="left:0;top:44px;--x1:194px;--y1:84px;--h1:7s;--x2:388px;--y2:84px;--h2:12s"><b>#3</b>Fix login</div>
+              <div class="kc hop" style="left:0;top:128px;--y1:-84px;--h1:7.6s"><b>#4</b>Write docs</div>
+              <div class="kc hop two" style="left:0;top:212px;--y1:-84px;--h1:7.6s;--x2:194px;--y2:-84px;--h2:17s"><b>#5</b>Dark mode</div>
+              <div class="kc hop two" style="left:0;top:296px;--y1:-84px;--h1:7.6s;--y2:-168px;--h2:17.4s"><div class="kin pop" data-at style="--at:4.2s"><b>#6</b>Flaky test</div></div>
+              <div class="kc" style="left:194px;top:44px"><b>#2</b>Cache API</div>
+              <div class="kc" style="left:388px;top:44px"><b>#1</b>CI setup</div>
+              <div class="hop two" style="position:absolute;left:120px;top:150px;--y1:-84px;--h1:7.6s;--x2:194px;--y2:-84px;--h2:17s"><div class="cur-ic pop" data-at data-to style="--at:15.6s;--to:19s"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="1" data-title="Projects">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app <span class="chip pv">Public preview</span></div>
+  <h1 data-at style="--at:.25s">Projects</h1>
+  <p class="lead" data-at style="--at:.45s">One home for a goal: its sessions, repositories, files and recurring work.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A container for one goal. It can use no repository, one, or many.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>How</h3><p>In the sidebar, select <b>Projects → +</b>. Add repositories, then start sessions in the project.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>Tabs</h3><p><b>Overview</b> sorts sessions by status. <b>Library</b> keeps the files. <b>Automations</b> runs recurring work.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Copilot coordinates the work across repos. You steer each session from one view.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Project · Checkout revamp</div>
+      <div class="box win">
+        <div class="bh"><i></i><i></i><i></i><span class="ttl">Checkout revamp</span><span class="pj-repos"><span class="tag">web</span><span class="tag">api</span><span class="tag">docs</span></span></div>
+        <div class="pj-tabs"><span>Overview</span><span>Library</span><span>Automations</span><i class="hop two" style="--x1:190px;--h1:13s;--x2:380px;--h2:21s"></i></div>
+        <div class="wb">
+          <div class="pj out" style="--to:13s">
+            <div class="pcol" style="left:0"><span>Needs input</span></div>
+            <div class="pcol" style="left:222px"><span>Open</span></div>
+            <div class="pcol" style="left:444px"><span>Working</span></div>
+            <div class="pcol" style="left:666px"><span>Done</span></div>
+            <div class="ps hop" style="left:222px;top:46px;--x1:222px;--h1:11.4s"><span class="sw"><span class="dot"></span></span>docs: release notes</div>
+            <div class="ps hop" style="left:444px;top:46px;--x1:222px;--y1:84px;--h1:10.2s"><span class="sw"><span class="spn out" style="--to:10.2s"></span><span class="pop" data-at style="--at:10.2s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span>web: cart UI</div>
+            <div class="ps hop two" style="left:444px;top:130px;--x1:-444px;--y1:-84px;--h1:3s;--x2:0px;--y2:0px;--h2:8.2s"><span class="sw"><span class="spn"></span></span>api: retries</div>
+            <div class="ps" style="left:666px;top:46px"><span class="sw"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span>infra: CDN</div>
+            <div class="steer" data-at data-to style="--at:4.6s;--to:8.2s"><b>Steer this session</b><span class="ty" style="--at:5.2s">Use idempotency keys</span></div>
+          </div>
+          <div class="pj lib" data-at data-to style="--at:13.4s;--to:21s">
+            <div class="lbl">Agent files</div>
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>plan.md<span>by Copilot</span></div>
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>cart-ux-research.md<span>by Copilot</span></div>
+            <div class="lbl">User files</div>
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>brand-guide.pdf<span>by you</span></div>
+          </div>
+          <div class="pj lib" data-at style="--at:21.4s">
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Nightly dependency check<span>daily · cloud</span></div>
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Weekly status report<span>Mon 09:00</span></div>
+            <div class="fl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6"/></svg>Label new issues<span>on issue created</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="1" data-title="Automations">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app</div>
+  <h1 data-at style="--at:.25s">Automations</h1>
+  <p class="lead" data-at style="--at:.45s">Agent work that starts on a schedule or an event, on your computer or in the cloud.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A saved prompt with a trigger. Each run starts a new agent session.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Triggers</h3><p>A schedule, issue created, PR opened or synchronized, issue status changed, or the API.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>Where</h3><p>On this computer, or select <b>Run in the cloud</b> so that it runs when your computer is off.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Shared</h3><p>Runs as Copilot and bills the owner. It continues if the creator leaves. Credit limits stop costly runs.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Trigger → run → result</div>
+      <div class="cv" style="width:930px;height:560px">
+        <svg class="w" viewBox="0 0 930 560">
+          <path class="wire" d="M250 46C300 46 300 250 340 250"/>
+          <path class="wire ac" d="M250 136C300 136 300 250 340 250"/>
+          <path class="wire" d="M250 226C300 226 300 250 340 250"/>
+          <path class="wire" d="M250 316C300 316 300 250 340 250"/>
+          <path class="wire" d="M250 406C300 406 300 250 340 250"/>
+          <path class="wire ac" d="M610 250C650 250 650 136 690 136"/>
+          <path class="wire ac" d="M610 250C650 250 650 226 690 226"/>
+          <path class="wire ac" d="M610 250C650 250 650 316 690 316"/>
+        </svg>
+        <div class="lbl" style="left:0;top:-4px">Triggers</div>
+        <div class="n" style="left:0;top:22px;width:250px;--at:1s" data-at><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Daily 09:00</div>
+        <div class="n pulse" style="left:0;top:112px;width:250px;--at:2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6"/></svg>Issue created</div>
+        <div class="n" style="left:0;top:202px;width:250px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg>PR opened</div>
+        <div class="n" style="left:0;top:292px;width:250px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg>PR synchronized</div>
+        <div class="n" style="left:0;top:382px;width:250px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>API call</div>
+        <div class="au" style="left:340px;top:128px">
+          <div class="auh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>Triage new issues</b></div>
+          <p>“Label the issue, find duplicates and reply to the author.”</p>
+          <div class="row"><span class="tag ac"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg>Cloud</span><span class="tag">Shared</span></div>
+          <div class="aurun"><span class="sw"><span class="spn out" style="--to:6.4s"></span><span class="pop" data-at style="--at:6.4s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span>Run #12<span class="muted">· 2 min</span></div>
+        </div>
+        <div class="lbl" style="left:690px;top:84px">Results</div>
+        <div class="n" style="left:690px;top:112px;width:240px;--at:6.6s" data-at><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6"/></svg>Labels added</div>
+        <div class="n" style="left:690px;top:202px;width:240px;--at:7s" data-at><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Duplicate linked</div>
+        <div class="n" style="left:690px;top:292px;width:240px;--at:7.4s" data-at><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Reply posted</div>
+        <div class="pk" style="offset-path:path('M250 136C300 136 300 250 340 250');--d:2.2s;--at:2.2s"></div>
+        <div class="pk" style="offset-path:path('M610 250C650 250 650 226 690 226');--d:2.2s;--at:4.4s"></div>
+        <div class="limit" data-at style="--at:8.6s">
+          <div class="row"><b>Credit limits</b><span class="muted">per run (min 30) stops the run · daily, weekly, monthly block new runs</span></div>
+          <div class="lbar"><i style="--at:9s"></i><span>Run #12 · 46 of 300 credits</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="1" data-title="Computer use">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app <span class="chip pv">Public preview</span></div>
+  <h1 data-at style="--at:.25s">Computer use</h1>
+  <p class="lead" data-at style="--at:.45s">The agent operates desktop apps on your machine, and you approve its actions.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>Copilot looks at the screen, then clicks and types in local apps that have no API.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>Local sessions on <b>macOS and Windows</b>. macOS needs Accessibility and Screen Recording.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p><b>Settings → Computer Use → Enable</b>, or type <code>/computer on</code>. Press Esc to stop it.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Control</h3><p>Your tool permissions apply to each action. Organizations can turn the feature off.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Fill a form in a legacy app</div>
+      <div class="cv" style="width:930px;height:570px">
+        <div class="box legacy" style="left:0;top:0;width:600px;height:570px">
+          <div class="bh"><i></i><i></i><i></i><span class="ttl">Inventory Manager 4.2</span></div>
+          <div class="frm">
+            <label>Name</label><div class="fld"><span class="ty" style="--at:2.4s">Blue mug</span></div>
+            <label>SKU</label><div class="fld"><span class="ty" style="--at:4.4s">BM-204</span></div>
+            <label>Quantity</label><div class="fld"><span class="ty" style="--at:6.4s">36</span></div>
+          </div>
+          <div class="save">Save</div>
+          <div class="appr" data-at data-to style="--at:8.6s;--to:12.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><div><b>Allow Copilot to click Save?</b><div class="row"><span class="tag">Deny</span><span class="tag g allow" style="--at:11s">Allow</span></div></div></div>
+          <div class="saved pop" data-at style="--at:13.4s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Saved: Blue mug, 36 units</div>
+        </div>
+        <div class="cur-ic agentcur"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span>Copilot</span></div>
+        <div class="loop" style="left:650px;top:40px">
+          <svg viewBox="0 0 280 280" class="w"><circle class="wire ac" cx="140" cy="140" r="104"/></svg>
+          <div class="ln" style="left:140px;top:36px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Observe</div>
+          <div class="ln" style="left:244px;top:140px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Decide</div>
+          <div class="ln" style="left:140px;top:244px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>Act</div>
+          <div class="ln" style="left:36px;top:140px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Verify</div>
+          <div class="pk" style="offset-path:path('M140 36A104 104 0 1 1 139.9 36');--d:4s;--at:1s"></div>
+        </div>
+        <div class="stopkey" style="left:650px;top:360px;--at:3s" data-at><kbd>Esc</kbd>stops the agent at any time</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="1" data-title="More in the app">
+  <div class="kick" data-at style="--at:.1s">01 · Copilot app</div>
+  <h1 data-at style="--at:.25s">More in the app</h1>
+  <p class="lead" data-at style="--at:.45s">Features that take a task from your desk to a merged pull request.</p>
+  <div class="body">
+    <div class="tiles" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr">
+      <div class="tile" data-at style="--at:.8s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 7a7 7 0 0 0 10 5"/></svg><h3>Agent Merge</h3></div><p class="read">Turn it on at the top of a PR. Copilot fixes review comments, failing checks and conflicts, then merges.</p><div class="mini"><span class="tag" data-at style="--at:2s">comments <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag" data-at style="--at:2.4s">checks <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag" data-at style="--at:2.8s">conflicts <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag m pop" data-at style="--at:3.4s">Merged</span></div></div>
+      <div class="tile" data-at style="--at:1s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg><h3>Cloud sessions</h3><span class="chip ga">GA</span></div><p class="read">Run a session in a GitHub cloud sandbox on a paid plan. It continues when your laptop is closed.</p><div class="mini"><span class="tag"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>laptop off</span><span class="tag ac"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg>still working</span></div></div>
+      <div class="tile" data-at style="--at:1.2s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><h3>Browser use</h3><span class="chip pv">Preview</span></div><p class="read">The agent drives your real Chrome or Edge through the GitHub Copilot extension. Needs Node 22 or later.</p><div class="mini"><span class="tag">open tab</span><span class="tag">click</span><span class="tag">read page</span></div></div>
+      <div class="tile" data-at style="--at:1.4s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg><h3>BYOK &amp; local models</h3><span class="chip pv">Preview</span></div><p class="read">Use your own provider keys with no Copilot plan, or local models through Ollama or Foundry Local.</p><div class="mini"><span class="tag">your key</span><span class="tag">Ollama</span><span class="tag">Foundry Local</span></div></div>
+      <div class="tile" data-at style="--at:1.6s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><h3>Voice dictation</h3></div><p class="read">Speak a prompt instead of typing it. The speech is changed to text on your device.</p><div class="mini"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tag">on-device</span></div></div>
+      <div class="tile" data-at style="--at:1.8s"><div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><h3>GitHub Enterprise Server</h3></div><p class="read">Connect the app to your GHES instance. First, sign in with a GitHub cloud account.</p><div class="mini"><span class="tag">1 · cloud sign-in</span><span class="tag ac">2 · add GHES</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== T2 FUSION ===================== -->
+<section class="slide" data-t="2" data-title="Copilot Fusion">
+  <div class="kick" data-at style="--at:.1s">02 · Copilot Fusion <span class="chip ga">GA · 28 Oct 2026</span></div>
+  <h1 data-at style="--at:.25s">Copilot Fusion</h1>
+  <p class="lead" data-at style="--at:.45s">One prompt in. Fusion picks the models and the pattern. One answer out.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A router in the Copilot runtime. For each prompt, it selects the models and how they work together.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>The Copilot app, CLI, VS Code, Visual Studio, JetBrains, GitHub.com and GitHub Mobile.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>In the model picker, select <b>Copilot Fusion</b>, then a tier. In the CLI: <code>--model fusion</code>.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Strong results at lower cost. You pay for each model used at its standard rate. There is no extra Fusion charge.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">How Fusion answers one prompt</div>
+      <div class="cv" style="width:930px;height:580px">
+        <svg class="w" viewBox="0 0 930 580">
+          <path class="wire ac" d="M125 62V150"/>
+          <path class="wire" d="M250 205C290 205 290 138 330 138"/>
+          <path class="wire ac" d="M250 205H330"/>
+          <path class="wire" d="M250 205C290 205 290 272 330 272"/>
+          <path class="wire ac" d="M560 205C605 205 605 138 650 138"/>
+          <path class="wire ac" d="M790 166V200"/>
+          <path class="wire ac" d="M790 290V400"/>
+        </svg>
+        <div class="fprompt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ty" style="--at:1.2s">Add retries to the payment client</span></div>
+        <div class="n ac fr" style="left:0;top:150px;width:250px;height:110px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><div><b>Fusion router</b><small>reads the prompt</small></div></div>
+        <div class="lbl" style="left:330px;top:80px">Pattern</div>
+        <div class="n" style="left:330px;top:110px;width:230px;height:56px">Single</div>
+        <div class="n" style="left:330px;top:177px;width:230px;height:56px">Cascade</div>
+        <div class="n ac pop" data-ok="1" data-at style="left:330px;top:177px;width:230px;height:56px;--at:4.2s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Cascade</div>
+        <div class="n" style="left:330px;top:244px;width:230px;height:56px">Critique</div>
+        <div class="lbl" style="left:650px;top:80px">Models</div>
+        <div class="n" data-at style="left:650px;top:110px;width:280px;height:56px;--at:5.4s">Efficient model<span class="tag" style="margin-left:auto">draft</span></div>
+        <div class="n ac" data-at style="left:650px;top:200px;width:280px;height:90px;--at:7s"><div style="width:100%"><b>Judge</b><div class="row" style="margin-top:6px"><span class="tag g pop" data-at style="--at:8.4s">accept <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="tag">escalate</span></div></div></div>
+        <div class="fans" data-at style="--at:9.6s">
+          <div class="fah"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg><b>Answer</b></div>
+          <p>Added retry with exponential backoff to <code>PaymentClient.send()</code>. Tests pass.</p>
+          <div class="ffoot"><span class="ftier">Copilot Fusion · High</span><span class="ftip pop" data-at style="--at:12.2s">Pattern: Cascade · 2 models used</span></div>
+          <span class="cur-ic fcur" data-at style="--at:11.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg></span>
+        </div>
+        <div class="pk" style="offset-path:path('M125 62V150');--d:1.6s;--at:3s"></div>
+        <div class="pk" style="offset-path:path('M250 205H330');--d:1.6s;--at:4s"></div>
+        <div class="pk" style="offset-path:path('M560 205C605 205 605 138 650 138');--d:1.6s;--at:5.4s"></div>
+        <div class="pk" style="offset-path:path('M790 290V400');--d:1.6s;--at:9.2s"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="2" data-title="Fusion patterns">
+  <div class="kick" data-at style="--at:.1s">02 · Copilot Fusion</div>
+  <h1 data-at style="--at:.25s">Fusion patterns</h1>
+  <p class="lead" data-at style="--at:.45s">Fusion selects one of three patterns for each prompt. You see only the final answer.</p>
+  <div class="body pats">
+    <div class="tile pat" data-at style="--at:.8s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><h3>Single</h3><span class="chip bl">1 model</span></div>
+      <p class="read">One model answers the prompt directly.</p>
+      <div class="pd"><div class="cv" style="width:500px;height:240px">
+        <svg class="w" viewBox="0 0 500 240"><path class="wire ac" d="M120 120H190M310 120H380"/></svg>
+        <div class="n c" style="left:0;top:94px;width:120px">Prompt</div>
+        <div class="n ac c" style="left:190px;top:94px;width:120px">Model</div>
+        <div class="n c" data-at style="left:380px;top:94px;width:120px;--at:3s">Answer</div>
+        <div class="pk" style="offset-path:path('M120 120H190');--d:1s;--at:1.6s"></div>
+        <div class="pk" style="offset-path:path('M310 120H380');--d:1s;--at:2.4s"></div>
+      </div></div>
+      <div class="ex"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>“Rename this variable”</span></div>
+      <div class="best"><b>Best for</b> quick questions and small edits</div>
+    </div>
+    <div class="tile pat" data-at style="--at:1.2s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><h3>Cascade</h3><span class="chip bl">draft + judge</span></div>
+      <p class="read">An efficient model drafts. A judge accepts the draft or escalates to a stronger model.</p>
+      <div class="pd"><div class="cv" style="width:500px;height:240px">
+        <svg class="w" viewBox="0 0 500 240">
+          <path class="wire ac" d="M110 26H160M245 52V94M330 120H390"/>
+          <path class="wire" d="M245 146V188" stroke-dasharray="6 6"/>
+          <path class="wire" d="M330 214C370 214 360 146 400 146" stroke-dasharray="6 6"/>
+        </svg>
+        <div class="n c" style="left:0;top:0;width:110px">Prompt</div>
+        <div class="n c" style="left:160px;top:0;width:170px">Draft</div>
+        <div class="n ac c" style="left:160px;top:94px;width:170px">Judge</div>
+        <div class="n c" data-at style="left:390px;top:94px;width:110px;--at:5.6s">Answer</div>
+        <div class="n c dash" style="left:160px;top:188px;width:170px">Stronger</div>
+        <div class="tag g pop" data-at data-ok="1" style="position:absolute;left:340px;top:58px;--at:5s">accept</div>
+        <div class="tag" data-ok="1" style="position:absolute;left:256px;top:154px">escalate</div>
+        <div class="pk" style="offset-path:path('M110 26H160');--d:1s;--at:2s"></div>
+        <div class="pk" style="offset-path:path('M245 52V94');--d:1s;--at:3s"></div>
+        <div class="pk" style="offset-path:path('M330 120H390');--d:1s;--at:5s"></div>
+      </div></div>
+      <div class="ex"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>“Add a unit test for parse()”</span></div>
+      <div class="best"><b>Best for</b> everyday tasks at lower cost</div>
+    </div>
+    <div class="tile pat" data-at style="--at:1.6s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><h3>Critique</h3><span class="chip bl">1 drafter + many critics</span></div>
+      <p class="read">One model drafts. Many models critique it in parallel. The drafter revises with the combined feedback.</p>
+      <div class="pd"><div class="cv" style="width:500px;height:240px">
+        <svg class="w" viewBox="0 0 500 240">
+          <path class="wire ac" d="M120 120C155 120 155 26 190 26M120 120H190M120 120C155 120 155 214 190 214"/>
+          <path class="wire ac" d="M310 26C345 26 345 120 380 120M310 120H380M310 214C345 214 345 120 380 120"/>
+        </svg>
+        <div class="n c" style="left:0;top:94px;width:120px">Draft</div>
+        <div class="n c" style="left:190px;top:0;width:120px">Critic</div>
+        <div class="n c" style="left:190px;top:94px;width:120px">Critic</div>
+        <div class="n c" style="left:190px;top:188px;width:120px">Critic</div>
+        <div class="n ac c" data-at style="left:380px;top:94px;width:120px;--at:6.4s">Revise</div>
+        <div class="tag g pop" data-at data-ok="1" style="position:absolute;left:384px;top:54px;--at:6.4s">combined</div>
+        <div class="pk" style="offset-path:path('M120 120C155 120 155 26 190 26');--d:1.8s;--at:3s"></div>
+        <div class="pk" style="offset-path:path('M120 120H190');--d:1.8s;--at:3s"></div>
+        <div class="pk" style="offset-path:path('M120 120C155 120 155 214 190 214');--d:1.8s;--at:3s"></div>
+        <div class="pk" style="offset-path:path('M310 120H380');--d:1.8s;--at:4.8s"></div>
+      </div></div>
+      <div class="ex"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>“Move the auth service to OAuth 2.1”</span></div>
+      <div class="best"><b>Best for</b> hard, high-risk changes</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="2" data-title="Tiers and effort levels" data-dur="34">
+  <div class="kick" data-at style="--at:.1s">02 · Copilot Fusion</div>
+  <h1 data-at style="--at:.25s">Tiers and effort levels</h1>
+  <p class="lead" data-at style="--at:.45s">A Fusion tier sets how hard Fusion works. Effort sets how long one model thinks.</p>
+  <div class="body split even">
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Copilot Fusion tiers</div>
+      <div class="tiers">
+        <div class="tier" data-at style="--at:1s"><div class="tn"><b>Standard</b><span class="meter"><i style="--at:1.6s"></i><i></i><i></i></span></div><p>Everyday work</p><span class="tag g">All plans</span></div>
+        <div class="tier" data-at style="--at:1.6s"><div class="tn"><b>High</b><span class="meter"><i style="--at:2.2s"></i><i style="--at:2.4s"></i><i></i></span></div><p>Large tasks with a clear scope</p><span class="tag ac">Pro+ · Max · Business · Enterprise</span></div>
+        <div class="tier" data-at style="--at:2.2s"><div class="tn"><b>Max</b><span class="meter"><i style="--at:2.8s"></i><i style="--at:3s"></i><i style="--at:3.2s"></i></span></div><p>The deepest reasoning</p><span class="tag ac">Pro+ · Max · Business · Enterprise</span></div>
+        <div class="hint" data-at style="--at:4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Hover the tier name under an answer to see the models that Fusion used.</div>
+      </div>
+    </div>
+    <div class="viz" data-at style="--at:.9s">
+      <div class="cap">Effort levels</div>
+      <div class="eff">
+        <div class="eh"><b>Reasoning effort</b><span class="muted">one model, more or less thinking</span></div>
+        <div class="slider"><div class="track"><i></i></div>
+          <span class="knob"></span>
+          <div class="stops"><span>low</span><span>medium</span><span>high</span><span>xhigh</span><span>max</span></div>
+        </div>
+        <div class="ends"><span>faster · fewer credits</span><span>deeper · more credits</span></div>
+        <div class="effcmd"><code>copilot --effort high</code><span class="muted">or <b>/model</b> in a session</span></div>
+        <div class="eh" data-at style="margin-top:22px;--at:5s"><b>Code review effort</b><span class="muted">for Copilot code review</span></div>
+        <div class="crl">
+          <div class="cr" data-at style="--at:5.6s"><b>Lite</b><span>Fast, light review</span></div>
+          <div class="cr on" data-at style="--at:6s"><b>Balanced</b><span>The default</span></div>
+          <div class="cr" data-at style="--at:6.4s"><b>Max</b><span class="chip pv">Preview</span><span>Deepest review</span></div>
+          <div class="cr" data-at style="--at:6.8s"><b>Adaptive</b><span class="chip pv">Preview</span><span>Matches depth to the PR</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide fz" data-t="2" data-title="Turn on Fusion">
+  <div class="kick" data-at style="--at:.1s">02 · Copilot Fusion</div>
+  <h1 data-at style="--at:.25s">Turn on Fusion</h1>
+  <p class="lead" data-at style="--at:.45s">Select it in each surface. Admins control the models and the default tier.</p>
+  <div class="cmd">
+    <div class="term" data-at style="--at:.7s"><div class="tb"><i></i><i></i><i></i><span>copilot</span></div>
+<pre><span class="o"># One prompt with Fusion, High tier</span>
+<span class="p">$</span> copilot --model fusion --fusion-tier high \
+    -p "Add retries to the payment client"
+
+<span class="o"># Tiers: standard | high | max</span>
+<span class="p">$</span> copilot --model fusion --fusion-tier max
+
+<span class="o"># In a session: open the model picker</span>
+<span class="p">&gt;</span> /model
+
+<span class="o"># Reasoning effort is a different setting</span>
+<span class="p">$</span> copilot --effort xhigh</pre></div>
+    <div class="cheat">
+      <div class="card" data-at style="--at:1.2s"><h3>Copilot app</h3><p>Model picker → <b>Copilot Fusion</b> → tier.</p></div>
+      <div class="card" data-at style="--at:1.6s"><h3>VS Code · JetBrains</h3><p>VS Code: <code>chat.copilot.dynamicAutoTiers.enabled</code>. JetBrains: plugin 1.21.0 or later.</p></div>
+      <div class="card" data-at style="--at:2s"><h3>Admins</h3><p><b>AI controls → Copilot → Models</b> → Configure Copilot Fusion models.</p></div>
+      <div class="code" data-at style="--at:2.4s"><div class="tb"><span>.github-private · copilot/managed-settings.json</span></div>
+<pre>{
+  <span class="s">"model"</span>: <span class="g">"fusion"</span>,
+  <span class="s">"fusionTier"</span>: {
+    <span class="s">"overridable"</span>: <span class="g">"standard"</span>
+  }
+}</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== T3 CUSTOMIZE ===================== -->
+<section class="slide" data-t="3" data-title="Customize Copilot" data-dur="36">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Customize Copilot</h1>
+  <p class="lead" data-at style="--at:.45s">Six building blocks. Put them in your repo, and Copilot works your way.</p>
+  <div class="body split wide">
+    <div class="code tree-p" data-at style="--at:.6s"><div class="tb"><span>your-repo/</span></div>
+      <div class="tree">
+        <div class="tl">.github/</div>
+        <div class="tl hl" style="--at:1.4s">├─ copilot-instructions.md</div>
+        <div class="tl hl" style="--at:1.4s">├─ instructions/api.instructions.md</div>
+        <div class="tl hl" style="--at:3.2s">├─ agents/reviewer.agent.md</div>
+        <div class="tl hl" style="--at:5s">├─ skills/release-notes/SKILL.md</div>
+        <div class="tl hl" style="--at:6.8s">├─ mcp.json</div>
+        <div class="tl hl" style="--at:8.6s">└─ hooks/guard.json</div>
+        <div class="tl hl" style="--at:1.4s">AGENTS.md</div>
+        <div class="tl hl" style="--at:10.4s">my-plugin/plugin.json</div>
+      </div>
+    </div>
+    <div class="prim">
+      <div class="ph"><span>Block</span><span>What it adds</span><span>When it loads</span></div>
+      <div class="pr" data-at style="--at:1.2s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Instructions</b><span>Rules, build commands, conventions</span><span class="tag ac">Every request</span></div>
+      <div class="pr" data-at style="--at:3s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>Custom agents</b><span>A specialist with its own tools</span><span class="tag ac">When you select it</span></div>
+      <div class="pr" data-at style="--at:4.8s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>Skills</b><span>Know-how and scripts for one task</span><span class="tag ac">When the task matches</span></div>
+      <div class="pr" data-at style="--at:6.6s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>MCP servers</b><span>Tools and data from other systems</span><span class="tag ac">When a tool is called</span></div>
+      <div class="pr" data-at style="--at:8.4s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v10a5 5 0 1 1-8-4"/><circle cx="14" cy="3" r="1"/></svg>Hooks</b><span>Your scripts at lifecycle events</span><span class="tag ac">At each event</span></div>
+      <div class="pr" data-at style="--at:10.2s"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>Plugins</b><span>A bundle of all of the above</span><span class="tag ac">After you install it</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="Instructions">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Instructions</h1>
+  <p class="lead" data-at style="--at:.45s">Write your rules one time. Copilot adds them to each request.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>Markdown files with your rules: build and test commands, code style, project facts.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p><code>.github/copilot-instructions.md</code>, <code>.github/instructions/*.instructions.md</code> and <code>AGENTS.md</code>.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Add <code>applyTo: "api/**"</code> to the frontmatter. The file loads only for matching paths.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Copilot follows team conventions. You do not repeat them in each prompt.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Which files load for this request?</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590">
+          <path class="wire ac" d="M560 132C600 132 600 290 640 290M560 208C600 208 600 290 640 290M560 360C600 360 600 290 640 290M560 436C600 436 600 290 640 290M560 512C600 512 600 290 640 290"/>
+          <path class="wire ac" d="M785 380V440"/>
+        </svg>
+        <div class="fprompt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ty" style="--at:1.2s">Fix the date bug in api/orders.ts</span></div>
+        <div class="ir" data-at style="top:100px;--at:2.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><div><b>copilot-instructions.md</b><small>repo-wide · always</small></div><span class="st"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="ir" data-at style="top:176px;--at:3.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><div><b>api.instructions.md</b><small>applyTo: "api/**"</small></div><span class="st pop" data-at style="--at:4.4s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="ir dim" data-at style="top:252px;--at:4.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><div><b>web.instructions.md</b><small>applyTo: "web/**"</small></div><span class="st pop" data-at style="--at:5.2s"><span class="no"><svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></span></span></div>
+        <div class="ir" data-at style="top:328px;--at:5s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><div><b>AGENTS.md</b><small>also CLAUDE.md · GEMINI.md</small></div><span class="st"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="ir" data-at style="top:404px;--at:5.8s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><div><b>Personal instructions</b><small>your settings</small></div><span class="st"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="ir" data-at style="top:480px;--at:6.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><div><b>Organization instructions</b><small>set by admins</small></div><span class="st"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="n ac" data-at style="left:640px;top:200px;width:290px;height:180px;--at:7.6s"><div><b>Request context</b><small>prompt + 5 instruction files</small></div></div>
+        <div class="n" data-at style="left:640px;top:440px;width:290px;height:110px;--at:9s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><div><b>Copilot agent</b><small>follows your rules</small></div></div>
+        <div class="pk" style="offset-path:path('M560 208C600 208 600 290 640 290');--d:1.4s;--at:7.2s"></div>
+        <div class="pk" style="offset-path:path('M785 380V440');--d:1.2s;--at:8.4s"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="Custom agents">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Custom agents</h1>
+  <p class="lead" data-at style="--at:.45s">Make a specialist with its own prompt, tools and MCP servers.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A Markdown file that defines a role, the tools it can use and, as an option, its model.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p><code>.github/agents/NAME.agent.md</code>, <code>~/.copilot/agents</code> or your org <code>.github-private</code> repo.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Type <code>/agent</code> in a session, or run <code>copilot --agent NAME</code>.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>The same expert role for all the team. Fewer tools means less risk.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Define it, then select it</div>
+      <div class="cv" style="width:930px;height:590px">
+        <div class="code" style="position:absolute;left:0;top:0;width:930px;height:300px"><div class="tb"><span>.github/agents/security-reviewer.agent.md</span></div>
+<pre><span class="o">---</span>
+<span class="s">name</span>: security-reviewer
+<span class="s">description</span>: Reviews changes for security risks
+<span class="s">tools</span>: [<span class="g">"read"</span>, <span class="g">"search"</span>, <span class="g">"github/*"</span>]
+<span class="o">---</span>
+Check auth, input validation and secrets. Do not edit files.</pre></div>
+        <div class="box" data-at style="left:0;top:330px;width:420px;height:260px;--at:3s"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><span class="ty" style="--at:3.6s">/agent</span></div>
+          <div class="pick">
+            <div class="pi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>default</div>
+            <div class="pi sel" style="--at:5.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>security-reviewer</div>
+            <div class="pi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>docs-writer</div>
+          </div>
+        </div>
+        <svg class="w" viewBox="0 0 930 590" style="pointer-events:none"><path class="wire ac" d="M420 460H480"/></svg>
+        <div class="box" data-at style="left:480px;top:330px;width:450px;height:260px;--at:6.4s"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>Session · security-reviewer</span></div>
+          <div class="tools">
+            <span class="tag g pop" data-at style="--at:7.2s">read <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span>
+            <span class="tag g pop" data-at style="--at:7.6s">search <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span>
+            <span class="tag g pop" data-at style="--at:8s">github/* <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span>
+            <span class="tag r pop" data-at style="--at:8.8s">edit <span class="no"><svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></span></span>
+            <span class="tag r pop" data-at style="--at:9.2s">shell <span class="no"><svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></span></span>
+          </div>
+          <p class="note" data-at style="--at:10s">Only the listed tools are available.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="Skills">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Skills</h1>
+  <p class="lead" data-at style="--at:.45s">Know-how that loads only when the task needs it.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A folder with <code>SKILL.md</code>, plus scripts and templates for one task.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p><code>.github/skills/NAME/SKILL.md</code> in a repo, or <code>~/.copilot/skills</code> for you.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Copilot reads each name and description. It loads the full skill when your task matches. Type <code>/skills</code> to see them.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Deep know-how, small context. Share: <code>gh skill install OWNER/REPO SKILL</code>.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Progressive loading</div>
+      <div class="cv" style="width:930px;height:590px">
+        <div class="fprompt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ty" style="--at:4s">Write release notes for v2.4</span></div>
+        <div class="lbl" style="left:0;top:86px">At start: name + description only</div>
+        <div class="sk" data-at style="top:120px;--at:1.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><b>pdf-tools</b><span>Fill and merge PDF files</span></div>
+        <div class="sk" data-at style="top:186px;--at:1.5s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><b>gh-stack</b><span>Create and land stacked PRs</span></div>
+        <div class="sk" data-at style="top:252px;--at:1.8s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><b>deploy-check</b><span>Check a deploy before release</span></div>
+        <div class="sk" data-at style="top:318px;--at:2.1s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><b>release-notes</b><span>Write notes from merged PRs</span></div>
+        <div class="sk on pop" data-at data-ok="1" style="top:318px;--at:6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><b>release-notes</b><span>Write notes from merged PRs</span><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></div>
+        <div class="skb grow" data-at style="--at:6.8s">
+          <div class="skf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><b>SKILL.md</b><span>steps, format, examples</span></div>
+          <div class="skf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><b>scripts/changelog.sh</b><span>collects merged PRs</span></div>
+          <div class="skf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><b>template.md</b><span>the notes layout</span></div>
+        </div>
+        <div class="ctxm" data-at style="--at:1s">
+          <b>Context used</b>
+          <div class="cbar"><i class="c1"></i><i class="c2"></i></div>
+          <div class="cl"><span class="d1"></span>4 descriptions</div>
+          <div class="cl" data-at style="--at:7.2s"><span class="d2"></span>1 full skill</div>
+          <p class="muted">Other skills stay small.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="MCP servers">
+  <div class="kick" data-at style="--at:.1s">03 · Customize <span class="chip pv">Connectors · Preview</span></div>
+  <h1 data-at style="--at:.25s">MCP servers</h1>
+  <p class="lead" data-at style="--at:.45s">Model Context Protocol connects Copilot to the tools and data you already use.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>An open standard. A server gives the agent tools, such as "create issue" or "open page".</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>CLI: <code>~/.copilot/mcp-config.json</code> or <code>.mcp.json</code>. Cloud agent: repo Settings → Copilot → MCP servers.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Type <code>/mcp add</code>. Or use <b>Connectors</b>: 30+ GitHub-verified servers. In the app: Customize → Connect.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Copilot works with your tracker, browser, cloud and databases.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">One agent, many servers</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590">
+          <path class="wire ac" d="M250 200C380 200 380 60 520 60"/>
+          <path class="wire ac" d="M250 200H520"/>
+          <path class="wire ac" d="M250 200C380 200 380 340 520 340"/>
+        </svg>
+        <div class="n ac" style="left:0;top:145px;width:250px;height:110px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><div><b>Copilot agent</b><small>CLI · app · cloud</small></div></div>
+        <div class="n" data-at style="left:520px;top:15px;width:410px;height:90px;--at:1.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><div><b>GitHub MCP server</b><small>issues, PRs, Actions, code</small></div></div>
+        <div class="n" data-at style="left:520px;top:155px;width:410px;height:90px;--at:1.8s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><div><b>Playwright</b><small>local · opens and tests pages</small></div></div>
+        <div class="n" data-at style="left:520px;top:295px;width:410px;height:90px;--at:2.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg><div><b>Azure DevOps</b><small>Connector · GitHub-verified</small></div></div>
+        <div class="tag ac" data-at data-ok="1" style="position:absolute;left:0;top:280px;--at:3s">tools/list</div>
+        <div class="tag g" data-at data-to data-ok="1" style="position:absolute;left:0;top:330px;--at:6s;--to:10s">call: create_issue</div>
+        <div class="tag g pop" data-at data-ok="1" style="position:absolute;left:0;top:330px;--at:10s">result: #482 <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></div>
+        <div class="pk" style="offset-path:path('M250 200C380 200 380 60 520 60');--d:1.4s;--at:3.2s"></div>
+        <div class="pk" style="offset-path:path('M250 200H520');--d:1.4s;--at:3.2s"></div>
+        <div class="pk" style="offset-path:path('M250 200C380 200 380 340 520 340');--d:1.4s;--at:3.2s"></div>
+        <div class="pk" style="offset-path:path('M250 200C380 200 380 60 520 60');--d:1.6s;--at:7s"></div>
+        <div class="term" data-at style="position:absolute;left:0;top:420px;width:930px;height:170px;--at:4.4s"><div class="tb"><i></i><i></i><i></i><span>add a server</span></div>
+<pre><span class="p">&gt;</span> /mcp add
+<span class="p">$</span> copilot mcp add playwright -- npx @playwright/mcp@latest</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="Hooks">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Hooks</h1>
+  <p class="lead" data-at style="--at:.45s">Run your own scripts at fixed points in the agent loop.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>Shell commands that run when an agent event occurs.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p><code>.github/hooks/*.json</code> in your repo.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>A <code>preToolUse</code> hook can allow, deny or ask before a tool runs. Exit code 2 denies it.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Apply policy, log activity, block risky commands. It works on every run.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Agent lifecycle events</div>
+      <div class="cv" style="width:930px;height:590px">
+        <div class="lev" data-at style="top:0;--at:1s">sessionStart</div>
+        <div class="lev" data-at style="top:70px;--at:1.3s">userPromptSubmitted</div>
+        <div class="lev on" data-at style="top:140px;--at:1.6s">preToolUse</div>
+        <div class="lev" data-at style="top:210px;--at:1.9s">postToolUse</div>
+        <div class="lev" data-at style="top:280px;--at:2.2s">subagentStop</div>
+        <div class="lev" data-at style="top:350px;--at:2.5s">agentStop</div>
+        <div class="lev" data-at style="top:420px;--at:2.8s">errorOccurred</div>
+        <svg class="w" viewBox="0 0 930 590"><path class="wire ac" d="M330 168H400"/><path class="wire" d="M560 60V100M560 236V276"/></svg>
+        <div class="n" data-at style="left:400px;top:0;width:530px;height:60px;--at:3.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><code class="cc">npm test</code><span class="tag g pop" data-at style="margin-left:auto;--at:5.4s">allow <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></div>
+        <div class="n ac" data-at style="left:400px;top:100px;width:530px;height:136px;--at:4.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><div><b>guard.sh</b><small>checks each tool call</small></div></div>
+        <div class="n" data-at style="left:400px;top:276px;width:530px;height:60px;--at:6.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><code class="cc">git push --force</code><span class="tag r pop" data-at style="margin-left:auto;--at:8.4s">deny · exit 2</span></div>
+        <div class="code hk" data-at style="position:absolute;left:400px;top:370px;width:530px;height:220px;--at:9.4s"><div class="tb"><span>.github/hooks/guard.json</span></div>
+<pre>{ <span class="s">"version"</span>: 1, <span class="s">"hooks"</span>: {
+  <span class="s">"preToolUse"</span>: [{
+    <span class="s">"type"</span>: <span class="g">"command"</span>,
+    <span class="s">"bash"</span>: <span class="g">"./scripts/guard.sh"</span>,
+    <span class="s">"timeoutSec"</span>: 30 }] } }</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="3" data-title="Plugins">
+  <div class="kick" data-at style="--at:.1s">03 · Customize</div>
+  <h1 data-at style="--at:.25s">Plugins</h1>
+  <p class="lead" data-at style="--at:.45s">Bundle your setup. Install it with one command.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A package of agents, skills, hooks, MCP servers and app canvases, with a <code>plugin.json</code>.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>In a plugin marketplace. <b>awesome-copilot</b> is the default marketplace.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p><code>copilot plugin install NAME@MARKETPLACE</code></p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>All the team gets the same setup in seconds. Update it in one place.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Bundle → publish → install</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590"><path class="wire ac" d="M360 110H440M685 160V200M685 360V400"/></svg>
+        <div class="box" style="left:0;top:0;width:360px;height:590px"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>team-kit/</span></div>
+          <div class="bdl">
+            <div class="bdi" data-at style="--at:1.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>plugin.json</div>
+            <div class="bdi" data-at style="--at:1.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>agents/ <span class="tag">2</span></div>
+            <div class="bdi" data-at style="--at:2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 12-12M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>skills/ <span class="tag">3</span></div>
+            <div class="bdi" data-at style="--at:2.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v10a5 5 0 1 1-8-4"/><circle cx="14" cy="3" r="1"/></svg>hooks/ <span class="tag">1</span></div>
+            <div class="bdi" data-at style="--at:2.8s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>.mcp.json <span class="tag">1</span></div>
+            <div class="bdi" data-at style="--at:3.2s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg>canvases <span class="tag">1</span></div>
+          </div>
+        </div>
+        <div class="n ac" data-at style="left:440px;top:60px;width:490px;height:100px;--at:4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><div><b>Marketplace</b><small>awesome-copilot or your own</small></div></div>
+        <div class="term pt" data-at style="position:absolute;left:440px;top:200px;width:490px;height:160px;--at:5.2s"><div class="tb"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><span class="p">$</span> <span class="ty" style="--at:5.8s">copilot plugin install \</span>
+  team-kit@awesome-copilot</pre></div>
+        <div class="n" data-at style="left:440px;top:400px;width:490px;height:190px;--at:8.4s"><div style="width:100%"><b><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span> Installed: team-kit</b><div class="row" style="margin-top:12px;flex-wrap:wrap"><span class="tag ac">2 agents</span><span class="tag ac">3 skills</span><span class="tag ac">1 hook</span><span class="tag ac">1 MCP server</span><span class="tag ac">1 canvas</span></div></div></div>
+        <div class="pk" style="offset-path:path('M360 110H440');--d:1.2s;--at:3.6s"></div>
+        <div class="pk" style="offset-path:path('M685 350V400');--d:1s;--at:7.8s"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== T4 ORCHESTRATION ===================== -->
+<section class="slide" data-t="4" data-title="Multi-agent orchestration">
+  <div class="kick" data-at style="--at:.1s">04 · Orchestration</div>
+  <h1 data-at style="--at:.25s">Multi-agent orchestration</h1>
+  <p class="lead" data-at style="--at:.45s">One agent plans. Many agents do the work in parallel.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>An orchestrator splits the work into tasks. Sub-agents do them, each with its own clean context.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>Copilot CLI <code>/fleet</code>, the Copilot app <code>/orchestrate</code>, VS Code subagents and the Copilot SDK.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>When to use</h3><p>Independent tasks with clear limits. Do not use it for small or tightly linked edits.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Faster results and focused context. Note: more agents use more credits.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">Tasks start when their dependencies are done</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590">
+          <path class="wire" stroke-dasharray="6 6" d="M465 80V110M135 110H795M135 110V150M465 110V150M795 110V150"/>
+          <path class="wire ac" d="M135 220V250C135 270 300 250 300 300M465 220V250C465 270 300 250 300 300M135 220V240C135 270 630 250 630 300"/>
+          <path class="wire ac" d="M300 370V400C300 430 465 420 465 460M630 370V400C630 430 465 420 465 460"/>
+        </svg>
+        <div class="n ac c" style="left:315px;top:0;width:300px;height:80px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><div><b>Orchestrator</b><small>todos + dependencies</small></div></div>
+        <div class="tk" style="left:0;top:150px"><b>API schema</b><span class="sw"><i class="pd0 out" style="--to:1.6s"></i><span class="spn" data-at data-to style="--at:1.6s;--to:5s"></span><span class="pop" data-at style="--at:5s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="tk" style="left:330px;top:150px"><b>DB migration</b><span class="sw"><i class="pd0 out" style="--to:1.8s"></i><span class="spn" data-at data-to style="--at:1.8s;--to:6s"></span><span class="pop" data-at style="--at:6s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="tk" style="left:660px;top:150px"><b>Docs update</b><span class="sw"><i class="pd0 out" style="--to:2s"></i><span class="spn" data-at data-to style="--at:2s;--to:4.4s"></span><span class="pop" data-at style="--at:4.4s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="tk" style="left:165px;top:300px"><b>API handlers</b><span class="sw"><i class="pd0 out" style="--to:6.6s"></i><span class="spn" data-at data-to style="--at:6.6s;--to:10s"></span><span class="pop" data-at style="--at:10s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="tk" style="left:495px;top:300px"><b>UI form</b><span class="sw"><i class="pd0 out" style="--to:5.6s"></i><span class="spn" data-at data-to style="--at:5.6s;--to:9s"></span><span class="pop" data-at style="--at:9s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="tk" style="left:330px;top:460px"><b>Integration tests</b><span class="sw"><i class="pd0 out" style="--to:10.6s"></i><span class="spn" data-at data-to style="--at:10.6s;--to:14s"></span><span class="pop" data-at style="--at:14s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="legend"><span><i class="pd0"></i>waiting</span><span><span class="spn"></span>running</span><span><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>done</span></div>
+        <div class="pk" style="offset-path:path('M465 110H135V150');--d:1.2s;--at:.8s"></div>
+        <div class="pk" style="offset-path:path('M465 80V150');--d:1.2s;--at:.8s"></div>
+        <div class="pk" style="offset-path:path('M465 110H795V150');--d:1.2s;--at:.8s"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="4" data-title="Orchestration patterns">
+  <div class="kick" data-at style="--at:.1s">04 · Orchestration</div>
+  <h1 data-at style="--at:.25s">Common patterns</h1>
+  <p class="lead" data-at style="--at:.45s">Four common ways to split work between agents. Select the one that fits the task.</p>
+  <div class="body opat">
+    <div class="tile op" data-at style="--at:.8s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></svg><h3>Fan-out, fan-in</h3><span class="chip bl">/fleet</span></div>
+      <div class="opb"><div><p class="read">Split one job into independent parts. Merge the results.</p><p class="use read"><b>Use for</b> one change in many modules</p></div>
+      <div class="cv" style="width:400px;height:190px"><svg class="w" viewBox="0 0 400 190"><path class="wire ac" d="M90 95C115 95 115 25 140 25M90 95H140M90 95C115 95 115 165 140 165M260 25C285 25 285 95 310 95M260 95H310M260 165C285 165 285 95 310 95"/></svg>
+        <div class="n c" style="left:0;top:70px;width:90px">Job</div><div class="n c" style="left:140px;top:0;width:120px">part</div><div class="n c" style="left:140px;top:70px;width:120px">part</div><div class="n c" style="left:140px;top:140px;width:120px">part</div><div class="n ac c" data-at style="left:310px;top:70px;width:90px;--at:4s">Merge</div>
+        <div class="pk" style="offset-path:path('M90 95C115 95 115 25 140 25');--d:1s;--at:2s"></div><div class="pk" style="offset-path:path('M90 95H140');--d:1s;--at:2s"></div><div class="pk" style="offset-path:path('M90 95C115 95 115 165 140 165');--d:1s;--at:2s"></div></div></div>
+    </div>
+    <div class="tile op" data-at style="--at:1.2s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><h3>Pipeline</h3><span class="chip bl">dynamic workflows</span></div>
+      <div class="opb"><div><p class="read">Each stage gives its output to the next stage.</p><p class="use read"><b>Use for</b> plan, build, test, review</p></div>
+      <div class="cv" style="width:400px;height:190px"><svg class="w" viewBox="0 0 400 190"><path class="wire ac" d="M85 95H105M190 95H210M295 95H315"/></svg>
+        <div class="n c" style="left:0;top:70px;width:85px">Plan</div><div class="n c" style="left:105px;top:70px;width:85px">Build</div><div class="n c" style="left:210px;top:70px;width:85px">Test</div><div class="n ac c" style="left:315px;top:70px;width:85px">Review</div>
+        <div class="stg" style="--at:1.8s"></div></div></div>
+    </div>
+    <div class="tile op" data-at style="--at:1.6s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><h3>Orchestrator and workers</h3><span class="chip bl">/orchestrate</span></div>
+      <div class="opb"><div><p class="read">A lead agent plans, sends work, checks it and redirects.</p><p class="use read"><b>Use for</b> changes across repos</p></div>
+      <div class="cv" style="width:400px;height:190px"><svg class="w" viewBox="0 0 400 190"><path class="wire ac" d="M200 50V75M60 75H340M60 75V140M200 75V140M340 75V140"/></svg>
+        <div class="n ac c" style="left:120px;top:0;width:160px">Lead</div><div class="n c" style="left:0;top:140px;width:120px">api</div><div class="n c" style="left:140px;top:140px;width:120px">web</div><div class="n c" style="left:280px;top:140px;width:120px">docs</div>
+        <div class="pk" style="offset-path:path('M200 50V75H60V140');--d:1.4s;--at:2.4s"></div><div class="pk" style="offset-path:path('M200 50V140');--d:1.4s;--at:2.4s"></div><div class="pk" style="offset-path:path('M200 50V75H340V140');--d:1.4s;--at:2.4s"></div></div></div>
+    </div>
+    <div class="tile op" data-at style="--at:2s">
+      <div class="th"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Critic</h3><span class="chip bl">/rubber-duck</span></div>
+      <div class="opb"><div><p class="read">A second model checks the work before you see it.</p><p class="use read"><b>Use for</b> plans and risky changes</p></div>
+      <div class="cv" style="width:400px;height:190px"><svg class="w" viewBox="0 0 400 190"><path class="wire ac" d="M150 70C200 30 200 30 250 70"/><path class="wire" d="M250 120C200 160 200 160 150 120"/></svg>
+        <div class="n c" style="left:0;top:70px;width:150px">Builder</div><div class="n ac c" style="left:250px;top:70px;width:150px">Critic</div>
+        <div class="pk" style="offset-path:path('M150 70C200 30 200 30 250 70');--d:1.4s;--at:2.8s"></div><div class="pk" style="offset-path:path('M250 120C200 160 200 160 150 120');--d:1.4s;--at:4.4s"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="4" data-title="Orchestrate in the CLI">
+  <div class="kick" data-at style="--at:.1s">04 · Orchestration</div>
+  <h1 data-at style="--at:.25s">Orchestrate in the CLI</h1>
+  <p class="lead" data-at style="--at:.45s">Plan first. Then let a fleet of sub-agents do the plan.</p>
+  <div class="cmd">
+    <div class="term" data-at style="--at:.7s"><div class="tb"><i></i><i></i><i></i><span>copilot</span></div>
+<pre><span class="o"># Plan, then fan out to sub-agents</span>
+<span class="p">&gt;</span> /plan Add dark mode to the settings page
+<span class="p">&gt;</span> /fleet implement the plan
+<span class="p">&gt;</span> /fleet Use @docs-writer to update the docs
+
+<span class="o"># See and steer each sub-agent</span>
+<span class="p">&gt;</span> /tasks
+
+<span class="o"># A critic on a different model</span>
+<span class="p">&gt;</span> /rubber-duck
+
+<span class="o"># Send to the cloud agent (draft PR)</span>
+<span class="p">&gt;</span> &amp; fix the flaky checkout test
+
+<span class="o"># No prompts, for scripts</span>
+<span class="p">$</span> copilot --fleet -p "Add validation to all API routes"</pre></div>
+    <div class="cheat">
+      <div class="card" data-at style="--at:1.2s"><h3>/fleet</h3><p>Makes todos with dependencies. Runs each todo when its dependencies are done.</p></div>
+      <div class="card" data-at style="--at:1.6s"><h3>/tasks</h3><p>Shows the running sub-agents. Open one to see or stop it.</p></div>
+      <div class="card" data-at style="--at:2s"><h3>&amp; · /delegate</h3><p>The cloud agent works in the background and opens a draft PR.</p></div>
+      <div class="card" data-at style="--at:2.4s"><h3>--autopilot</h3><p>The agent continues to the end and does not stop at each step.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="4" data-title="Orchestrate in the app and VS Code">
+  <div class="kick" data-at style="--at:.1s">04 · Orchestration <span class="chip pv">Dynamic workflows · Preview</span></div>
+  <h1 data-at style="--at:.25s">Orchestrate in the app and VS Code</h1>
+  <p class="lead" data-at style="--at:.45s">Child sessions in many repos. The parent approves each plan.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>App · /orchestrate</h3><p>Starts child sessions across repos. Each child can message the parent.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>App · /fork · /pr-stack</h3><p><code>/fork</code> tries a new direction. <code>/pr-stack</code> makes one child per PR layer.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>VS Code</h3><p>Subagents in chat. The Agents window: <code>code --agents</code>. Worktrees keep work apart.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Dynamic workflows</h3><p>Reusable multi-agent scripts: <code>copilot workflow run NAME</code>.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">/orchestrate in the Copilot app</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590">
+          <path class="wire ac" d="M465 84V112M145 112H785M145 112V150M465 112V150M785 112V150"/>
+          <path class="wire" stroke-dasharray="6 6" d="M145 430V480M465 430V480M785 430V480"/>
+        </svg>
+        <div class="n ac" style="left:0;top:0;width:930px;height:84px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ty" style="--at:1.2s">/orchestrate add audit logs to api, web and docs</span></div>
+        <div class="box ch" data-at style="left:0;top:150px;--at:3s"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>api</span></div>
+          <div class="cs"><span class="tag o" data-at style="--at:4s">plan ready</span><span class="tag g pop" data-at style="--at:6s">approved <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="cr2" data-at style="--at:7s"><span class="sw"><span class="spn out" style="--to:11s"></span><span class="pop" data-at style="--at:11s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span>code + tests</span><span class="tag m pop" data-at style="--at:12s">PR opened</span></div></div>
+        <div class="box ch" data-at style="left:320px;top:150px;--at:3.2s"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>web</span></div>
+          <div class="cs"><span class="tag o" data-at style="--at:4.4s">plan ready</span><span class="tag r pop" data-at style="--at:6.6s">redirected</span><span class="cr2 say" data-at style="--at:7.4s">“Use the shared logger”</span><span class="tag m pop" data-at style="--at:13s">PR opened</span></div></div>
+        <div class="box ch" data-at style="left:640px;top:150px;--at:3.4s"><div class="bh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>docs</span></div>
+          <div class="cs"><span class="tag o" data-at style="--at:4.8s">plan ready</span><span class="tag g pop" data-at style="--at:7.2s">approved <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span><span class="cr2" data-at style="--at:8s"><span class="sw"><span class="spn out" style="--to:10s"></span><span class="pop" data-at style="--at:10s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span>docs page</span><span class="tag m pop" data-at style="--at:11s">PR opened</span></div></div>
+        <div class="n" data-at style="left:0;top:480px;width:930px;height:110px;--at:5.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><div><b>Parent session reviews each plan</b><small>approve, or redirect with feedback</small></div><span class="tag g" style="margin-left:auto">approve</span><span class="tag r">redirect</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== T5 STACKED PRs ===================== -->
+<section class="slide" data-t="5" data-title="Stacked pull requests">
+  <div class="kick" data-at style="--at:.1s">05 · Stacked PRs <span class="chip ga">GA · Oct 2026</span></div>
+  <h1 data-at style="--at:.25s">Stacked pull requests</h1>
+  <p class="lead" data-at style="--at:.45s">Split a large change into small PRs that build on each other.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>What</h3><p>A chain of small PRs. Each PR targets the branch below it, so reviewers see only that layer.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Where</h3><p>github.com on all plans, the <code>gh stack</code> CLI and the Copilot app <code>/pr-stack</code> skill. GHES is coming.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>How</h3><p>Add one branch for each layer. <code>gh stack submit</code> opens all the PRs as one linked stack.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Benefits</h3><p>Small diffs get fast reviews. You do not wait for a merge to start the next layer.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cap">One branch per layer · each PR targets the layer below</div>
+      <div class="cv" style="width:930px;height:590px">
+        <svg class="w" viewBox="0 0 930 590">
+          <path class="wire ac" d="M115 40V352"/>
+          <path class="wire ac" d="M515 40H555M515 144H555M515 248H555"/>
+          <circle class="gn tr fade" data-at style="--at:.9s" cx="115" cy="352" r="10"/>
+          <circle class="gn fade" data-at style="--at:1.9s" cx="115" cy="248" r="10"/>
+          <circle class="gn fade" data-at style="--at:2.9s" cx="115" cy="144" r="10"/>
+          <circle class="gn fade" data-at style="--at:3.7s" cx="115" cy="40" r="10"/>
+        </svg>
+        <div class="n lay" data-at style="left:155px;top:0;--at:3.7s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a6 6 0 0 1-6 6H6"/></svg><b>frontend</b><span class="tag">+210 −12</span></div>
+        <div class="n lay" data-at style="left:155px;top:104px;--at:2.9s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a6 6 0 0 1-6 6H6"/></svg><b>api-endpoints</b><span class="tag">+160 −8</span></div>
+        <div class="n lay" data-at style="left:155px;top:208px;--at:1.9s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a6 6 0 0 1-6 6H6"/></svg><b>auth-layer</b><span class="tag">+140 −20</span></div>
+        <div class="n lay tr" data-at style="left:155px;top:312px;--at:.9s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9a6 6 0 0 1-6 6H6"/></svg><b>main</b><span class="tag">trunk</span></div>
+        <div class="n prn ac pop" data-at style="left:555px;top:0;--at:5.6s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg><div><b>PR #3</b><small>base: api-endpoints</small></div><span class="sw"><span class="spn" data-at data-to style="--at:5.8s;--to:8.6s"></span><span class="pop" data-at style="--at:8.6s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="n prn ac pop" data-at style="left:555px;top:104px;--at:5.3s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg><div><b>PR #2</b><small>base: auth-layer</small></div><span class="sw"><span class="spn" data-at data-to style="--at:5.5s;--to:8.3s"></span><span class="pop" data-at style="--at:8.3s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="n prn ac pop" data-at style="left:555px;top:208px;--at:5s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg><div><b>PR #1</b><small>base: main</small></div><span class="sw"><span class="spn" data-at data-to style="--at:5.2s;--to:8s"></span><span class="pop" data-at style="--at:8s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span></span></span></div>
+        <div class="lbl ac" data-at style="left:570px;top:338px;--at:8.6s">CI runs on every layer</div>
+        <div class="n tick" data-at style="left:0;top:412px;--at:1.4s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg><span class="swp">
+          <span data-at data-to style="--at:1.6s;--to:2.7s"><b class="p">$</b> gh stack init auth-layer</span>
+          <span data-at data-to style="--at:2.7s;--to:3.5s"><b class="p">$</b> gh stack add api-endpoints</span>
+          <span data-at data-to style="--at:3.5s;--to:4.7s"><b class="p">$</b> gh stack add frontend</span>
+          <span data-at style="--at:4.7s"><b class="p">$</b> gh stack submit <i>pushes all branches · opens 3 linked PRs</i></span></span></div>
+        <div class="sbk" data-at style="left:0;--at:9.4s"><b>+9%</b><span>more code merged</span></div>
+        <div class="sbk" data-at style="left:317px;--at:10s"><b>2/3+</b><span>of the top 1% of repos use stacks</span></div>
+        <div class="sbk" data-at style="left:634px;--at:10.6s"><b>5%</b><span>faster time to merge</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="5" data-title="Install and use gh stack">
+  <div class="kick" data-at style="--at:.1s">05 · Stacked PRs</div>
+  <h1 data-at style="--at:.25s">Install and use gh stack</h1>
+  <p class="lead" data-at style="--at:.45s">A GitHub CLI extension. Install the skill too, so your agent can use it.</p>
+  <div class="cmd">
+    <div class="term" data-at style="--at:.7s"><div class="tb"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><span class="o"># Install (needs gh and Git 2.36+)</span>
+<span class="p">$</span> gh extension install github/gh-stack
+<span class="p">$</span> gh skill install github/gh-stack
+
+<span class="o"># Start a stack, then add layers on top</span>
+<span class="p">$</span> gh stack init auth-layer
+<span class="p">$</span> gh stack add api-endpoints
+<span class="p">$</span> gh stack add -Am "Add the frontend"
+
+<span class="o"># Push all branches and open linked PRs</span>
+<span class="p">$</span> gh stack submit
+<span class="p">$</span> gh stack view
+
+<span class="o"># Keep it current, then merge</span>
+<span class="p">$</span> gh stack sync
+<span class="p">$</span> gh stack merge --yes</pre></div>
+    <div class="cheat">
+      <div class="card" data-at style="--at:1.2s"><h3>submit</h3><p>Pushes all branches. Opens or updates each PR and links them as a stack.</p></div>
+      <div class="card" data-at style="--at:1.6s"><h3>sync · rebase</h3><p>Rebases each layer on the layer below it. After a conflict, use <code>--continue</code>.</p></div>
+      <div class="card" data-at style="--at:2s"><h3>modify</h3><p>Drop, fold, insert, rename or reorder the layers.</p></div>
+      <div class="card" data-at style="--at:2.4s"><h3>up · down · top · bottom</h3><p>Move between layers. Run <code>alias</code> to type <code>gs</code> in place of <code>gh stack</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-t="5" data-title="Review and merge a stack">
+  <div class="kick" data-at style="--at:.1s">05 · Stacked PRs</div>
+  <h1 data-at style="--at:.25s">Review and merge on github.com</h1>
+  <p class="lead" data-at style="--at:.45s">Reviewers go one layer at a time. One merge lands the stack.</p>
+  <div class="body split">
+    <div class="cards">
+      <div class="card" data-at style="--at:.8s"><h3>Stack map</h3><p>The merge box shows each layer and its status. <b>Shift+J</b> and <b>Shift+K</b> move between the PRs.</p></div>
+      <div class="card" data-at style="--at:1.1s"><h3>Rebase stack</h3><p>One button rebases all layers. Branch rules and CI run on each layer.</p></div>
+      <div class="card" data-at style="--at:1.4s"><h3>Merge</h3><p>Merge the top PR to land the full stack. Merge a middle PR to land it and the PRs below. Merge queue lands the stack as one group.</p></div>
+      <div class="card" data-at style="--at:1.7s"><h3>Limits</h3><p>Same repository only, no forks. One linear chain. Not in GitHub Desktop.</p></div>
+    </div>
+    <div class="viz" data-at style="--at:.6s">
+      <div class="cv" style="width:930px;height:556px">
+        <div class="box" style="left:0;top:0;width:930px;height:556px">
+          <div class="bh"><i></i><i></i><i></i><span>github.com/octo/shop/pull/3</span></div>
+          <div class="prh" data-at style="--at:1s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4M13 3l-3 3 3 3"/></svg><b>Add the audit log page</b><span class="tag g">Open</span></div>
+          <div class="prb" data-at style="--at:1.2s">frontend → api-endpoints</div>
+          <div class="smap" data-at style="--at:1.6s">
+            <div class="smh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="14" width="16" height="6" rx="1.5"/><rect x="6" y="8" width="12" height="5" rx="1.5"/><rect x="8" y="3" width="8" height="4" rx="1.5"/></svg><span>Stack · 3 pull requests</span><span class="kys pulse" style="--at:2.4s">Shift+J · Shift+K</span></div>
+            <div class="jk"></div>
+            <div class="sr"><b>#3</b><span>frontend</span><em>this PR</em><span class="swp">
+              <span class="tag g out" style="--to:6.2s">checks pass</span>
+              <span class="tag o" data-at data-to style="--at:6.2s;--to:8s">rebasing</span>
+              <span class="tag g" data-at data-to style="--at:8s;--to:11.2s">up to date</span>
+              <span class="tag m pop" data-at style="--at:11.2s">merged</span></span></div>
+            <div class="sr"><b>#2</b><span>api-endpoints</span><span class="swp">
+              <span class="tag g out" style="--to:5.9s">checks pass</span>
+              <span class="tag o" data-at data-to style="--at:5.9s;--to:7.6s">rebasing</span>
+              <span class="tag g" data-at data-to style="--at:7.6s;--to:10.6s">up to date</span>
+              <span class="tag m pop" data-at style="--at:10.6s">merged</span></span></div>
+            <div class="sr"><b>#1</b><span>auth-layer</span><span class="swp">
+              <span class="tag g out" style="--to:5.6s">checks pass</span>
+              <span class="tag o" data-at data-to style="--at:5.6s;--to:7.2s">rebasing</span>
+              <span class="tag g" data-at data-to style="--at:7.2s;--to:10s">up to date</span>
+              <span class="tag m pop" data-at style="--at:10s">merged</span></span></div>
+          </div>
+          <div class="btn2 clk" data-at style="--at:2s;--c:5.3s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg>Rebase stack</div>
+          <div class="btn clk" data-at style="--at:2.2s;--c:9.3s"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 7a7 7 0 0 0 10 5"/></svg>Merge pull request</div>
+          <div class="mq" data-at style="--at:11.8s"><span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg></span>Lands #1, #2 and #3</div>
+        </div>
+        <span class="cur-ic hop two" style="left:800px;top:530px;--h1:4.3s;--x1:-657px;--y1:-40px;--h2:8.3s;--x2:-382px;--y2:-40px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="bottom">
+    <ol class="rail" id="rail" aria-label="Topics"></ol>
+    <div class="where"><span id="state">● Playing</span><span id="count">01 / 01</span></div>
+    <nav class="ctrl" aria-label="Deck controls">
+      <label title="Choose a slide (T)"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><select id="menu" aria-label="Choose a slide"></select></label>
+      <button id="prev" title="Previous (Left arrow)" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="play" title="Pause (Space)" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5v14M16 5v14"/></svg></button>
+      <button id="next" title="Next (Right arrow)" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </nav>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  </footer>
+</div>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:12px;background:#f85149;color:#fff;text-align:center">This booth deck needs JavaScript.</p></noscript>
+<script>
+(()=>{
+"use strict";
+const TOPICS=[
+  ["Copilot app","--blue","--blue2"],["Fusion","--purple","--purple2"],["Customize","--green","--green2"],
+  ["Orchestration","--orange","--orange2"],["Stacked PRs","--pink","--pink2"],["Agentic Workflows","--yellow","--yellow2"],
+  ["Surfaces & AHP","--teal","--teal2"],["Universe 2026","--purple","--purple2"],["Security","--red","--red2"]
+];
+const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$("#stage"), slides=$$(".slide"), rail=$("#rail"), fill=$("#fill"), menu=$("#menu");
+// Fill the whole window. The design size is 1920x1080; the stage grows in width or height to match
+// the window shape. Below an aspect ratio of 1.4 the columns stack (class "tall").
+const W=1920,H=1080,TALL=1.4;
+function fit(){
+  const iw=innerWidth,ih=innerHeight,a=iw/ih;
+  const lw=a>=W/H?H*a:a>=TALL?W:Math.max(1280,Math.min(W,H*1.27*a));
+  const s=iw/lw;
+  stage.style.width=lw+"px";stage.style.height=ih/s+"px";stage.style.transform=`scale(${s})`;
+  stage.classList.toggle("tall",a<TALL);
+  fitCanvases();
+}
+// Scale each fixed-size .cv to fill its .viz panel (below the caption) or its .pd box.
+// Shrink terminal and code text only when it does not fit its box.
+function fitCanvases(){
+  const s=document.querySelector(".slide.on");if(!s)return;
+  for(const c of $$(".viz>.cv,.pd>.cv",s)){
+    const v=c.parentElement,cap=v.querySelector(":scope>.cap"),pad=v.classList.contains("pd")?10:24;
+    const top=cap?cap.offsetTop+cap.offsetHeight+10:pad;
+    const k=Math.max(.4,Math.min(2.4,(v.clientWidth-2*pad)/c.offsetWidth,(v.clientHeight-top-pad)/c.offsetHeight));
+    c.style.setProperty("--k",k.toFixed(4));c.style.setProperty("--cy",((top-pad)/2).toFixed(1)+"px");
+  }
+  for(const b of $$(".term,.code",s)){
+    const p=b.querySelector("pre");if(!p)continue;
+    p.style.fontSize="";let fs=parseFloat(getComputedStyle(p).fontSize);
+    while(b.scrollHeight>b.clientHeight+1&&fs>14){fs-=1;p.style.fontSize=fs+"px"}
+  }
+}
+addEventListener("resize",fit);fit();
+const ro=new ResizeObserver(fitCanvases);$$(".viz,.pd").forEach(v=>ro.observe(v));
+
+// Topic colours and typing widths.
+slides.forEach(s=>{
+  const t=+s.dataset.t||0;
+  if(t){const[,a,b]=TOPICS[t-1];s.style.setProperty("--ac",`var(${a})`);s.style.setProperty("--ac2",`var(${b})`)}
+  $$(".ty",s).forEach(e=>{e.style.setProperty("--n",e.textContent.length);if(!e.style.getPropertyValue("--td"))e.style.setProperty("--td",Math.max(.6,e.textContent.length*.055)+"s")});
+});
+
+// Connector timing. The diagram builds in flow order: a source box appears, then its wire draws,
+// then the target box appears. Static target boxes get a reveal time; timed target boxes that would
+// appear too early move a little later. Packets on a wire start only after the wire is drawn.
+const SKIP=".pk,.lbl,.cur-ic,.legend,svg",STEP=.7;
+function timeWires(s){
+  const svgs=$$("svg.w",s).filter(g=>g.querySelector(".wire"));if(!svgs.length)return;
+  s.style.visibility="hidden";s.classList.add("on");
+  const atv=e=>parseFloat(getComputedStyle(e).getPropertyValue("--at"))||0;
+  const own=e=>{let o=null,m=-1;for(let x=e;x&&x!==s;x=x.parentElement)if(x.hasAttribute("data-at")){const v=atv(x);if(v>m){m=v;o=x}}return o};
+  const at=e=>{if(!e)return -1;const o=own(e);return o?atv(o):-1};
+  const done=e=>{const a=at(e);return a<0?.3:a+.6};
+  for(const g of svgs){
+    const ref=g.parentElement,vb=g.viewBox.baseVal,W0=ref.clientWidth,H0=ref.clientHeight;
+    const k=vb&&vb.width?Math.min(W0/vb.width,H0/vb.height):1;
+    const ox=vb&&vb.width?(W0-vb.width*k)/2-vb.x*k:0,oy=vb&&vb.width?(H0-vb.height*k)/2-vb.y*k:0;
+    const box=e=>{let x=0,y=0;for(let p=e;p&&p!==ref;p=p.offsetParent){x+=p.offsetLeft;y+=p.offsetTop;if(!ref.contains(p.offsetParent))break}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
+    const cands=[...ref.querySelectorAll("*")].filter(e=>{
+      if(e.closest(SKIP))return false;
+      const c=getComputedStyle(e);if(c.position==="static"&&!(parseFloat(c.borderTopWidth)>0))return false;
+      const b=box(e);return b.w>0&&b.h>0&&b.w*b.h<.5*W0*H0;
+    }).map(e=>({e,b:box(e)}));
+    // The box that a wire end touches (smallest one), else the nearest box within 14px.
+    const near=p=>{
+      let best=null,bd=1e9,ba=1e9;
+      for(const{e,b}of cands){
+        const dx=Math.max(b.x-p.x,0,p.x-b.x-b.w),dy=Math.max(b.y-p.y,0,p.y-b.y-b.h),d=Math.hypot(dx,dy),a=b.w*b.h;
+        if(d<=2?(bd>2||a<ba):d<bd&&d<=14){best=e;bd=d;ba=a}
+      }
+      return best;
+    };
+    const segs=[],shapes=[];
+    for(const w of $$(".wire",g)){
+      if(w.tagName!=="path"){shapes.push(w);continue}
+      const parts=(w.getAttribute("d")||"").split(/(?=M)/).map(t=>t.trim()).filter(Boolean);
+      for(const d of parts){
+        let p=w;
+        if(parts.length>1){p=w.cloneNode();p.setAttribute("d",d);w.before(p)}
+        const L=p.getTotalLength(),pts=[];
+        for(let l=0;l<=L+.01;l+=Math.max(2,L/400)){const q=p.getPointAtLength(Math.min(l,L));pts.push({x:q.x*k+ox,y:q.y*k+oy,l})}
+        const A=pts[0],Z=pts[pts.length-1];
+        segs.push({p,A,Z,L,pts,src:near(A),dst:near(Z),up:[]});
+      }
+      if(parts.length>1)w.remove();
+    }
+    // Wires that start or end at a junction on another wire follow that wire.
+    const on=(r,P,lo,hi)=>r.pts.some(t=>t.l>=lo&&t.l<=hi&&Math.hypot(t.x-P.x,t.y-P.y)<3.5);
+    for(const q of segs)for(const r of segs){
+      if(r===q)continue;
+      if(!r.dst&&on(q,r.Z,0,q.L-3)||!q.src&&on(r,q.A,3,r.L))q.up.includes(r)||q.up.push(r);
+    }
+    for(const q of segs)if(!q.src&&!q.up.length)
+      for(const r of segs)if(r!==q&&(r.src||r.up.length)&&on(r,q.A,0,r.L))q.up.push(r);
+    const root=(q,seen=new Set())=>{if(q.src||seen.has(q))return q.src;seen.add(q);for(const r of q.up){const x=root(r,seen);if(x)return x}return null};
+    for(const q of segs)q.from=root(q);
+    const timed=e=>{const o=e&&own(e);return!!o&&!o.contains(g)};
+    const o0=new Map();for(const q of segs)for(const e of[q.from,q.dst])if(e&&!o0.has(e))o0.set(e,{t:timed(e),a:at(e)});
+    const back=q=>segs.some(r=>r.from===q.dst&&r.dst===q.from);
+    // Show a box at time t. A box with its own animation (pulse, swap, move) keeps its time.
+    const show=(e,t,src)=>{
+      let o=own(e);
+      if(!o||o.contains(g)||src&&o.contains(src)){
+        if(e.hasAttribute("data-at")||e.closest(".hop,.sw,.swp")||getComputedStyle(e).animationName!=="none")return false;
+        e.setAttribute("data-at","");o=e;
+      }
+      o.style.setProperty("--at",t.toFixed(2)+"s");return true;
+    };
+    const start=(q,seen=new Set())=>{if(q.src)return done(q.src);if(seen.has(q))return .3;seen.add(q);return q.up.length?Math.max(...q.up.map(r=>start(r,seen)+STEP)):.3};
+    const moved=new Map();
+    for(let pass=0;pass<10;pass++){
+      let ch=false;
+      for(const q of segs){
+        const f=q.from,d=q.dst;
+        if(!f||!d||f===d||f.contains(d)||d.contains(f)||back(q))continue;
+        const F0=o0.get(f),D0=o0.get(d);if(D0.t&&D0.a<F0.a)continue;
+        const need=start(q)+STEP,c=moved.get(d)||0;
+        if(at(d)<need-.01&&c<4&&show(d,need,f)){moved.set(d,c+1);ch=true}
+      }
+      if(!ch)break;
+    }
+    const fin=new Map();
+    const wt=(q,seen=new Set())=>{
+      if(fin.has(q))return fin.get(q);if(seen.has(q))return{end:.3+STEP};seen.add(q);
+      const t=q.src?done(q.src):q.up.length?Math.max(...q.up.map(r=>wt(r,seen).end)):.3;
+      const da=at(q.dst);let ws,wd=STEP;
+      if(q.dst&&da>=t+.4){ws=Math.max(t,da-STEP);wd=Math.min(STEP,da-ws)}
+      else ws=Math.max(t,q.dst?done(q.dst):0);
+      const r={ws,wd,end:ws+wd};fin.set(q,r);return r;
+    };
+    for(const q of segs){
+      const{ws,wd,end}=wt(q);q.end=end;
+      q.p.style.setProperty("--at",ws.toFixed(2)+"s");q.p.style.setProperty("--wd",wd.toFixed(2)+"s");
+      if(q.p.getAttribute("stroke-dasharray"))q.p.classList.add("wf");
+      else{q.p.setAttribute("pathLength","1");q.p.classList.add("wd")}
+    }
+    for(const w of shapes){
+      const r=w.getBBox(),x=r.x*k+ox,y=r.y*k+oy,X=x+r.width*k,Y=y+r.height*k;
+      const ws=Math.max(.3,...cands.filter(({b})=>b.x<X&&b.x+b.w>x&&b.y<Y&&b.y+b.h>y).map(({e})=>done(e)));
+      w.style.setProperty("--at",ws.toFixed(2)+"s");w.classList.add("wf");
+    }
+    for(const pk of ref.querySelectorAll(":scope>.pk")){
+      const m=/path\('([^']+)'\)/.exec(pk.getAttribute("style")||"");if(!m)continue;
+      const t=document.createElementNS("http://www.w3.org/2000/svg","path");t.setAttribute("d",m[1]);g.append(t);
+      const L=t.getTotalLength(),a=t.getPointAtLength(0),z=t.getPointAtLength(L);t.remove();
+      const hit=segs.filter(q=>Math.hypot(q.Z.x-z.x,q.Z.y-z.y)<6&&(Math.hypot(q.A.x-a.x,q.A.y-a.y)<6||!q.src));
+      const need=hit.length?Math.max(...hit.map(q=>q.end)):Math.max(done(near(a)),done(near(z)));
+      if(atv(pk)<need)pk.style.setProperty("--at",need.toFixed(2)+"s");
+    }
+  }
+  s.classList.remove("on");s.style.visibility="";
+}
+slides.forEach(timeWires);
+
+// Reading time: 8 s to settle, then about 2.6 words a second, plus time for the last animation.
+function duration(s){
+  if(s.dataset.dur)return +s.dataset.dur;
+  const read=$$("h1,.lead,.card,.say,.read",s).map(e=>e.innerText).join(" ");
+  const code=$$("pre,.n,.chip,.lbl",s).map(e=>e.innerText).join(" ");
+  const words=read.split(/\s+/).filter(Boolean).length+.35*code.split(/\s+/).filter(Boolean).length;
+  const last=Math.max(0,...$$("[data-at],[style*='--']",s).flatMap(e=>{const c=getComputedStyle(e);return["--at","--h1","--h2","--to"].map(v=>parseFloat(c.getPropertyValue(v))||0)}));
+  return Math.round(Math.min(60,Math.max(20,8+words/2.6,last+9)));
+}
+const DUR=slides.map(duration);
+
+TOPICS.forEach(([name,a],k)=>{const li=document.createElement("li");li.style.setProperty("--tc",`var(${a})`);li.innerHTML=`<b>${String(k+1).padStart(2,"0")}</b>${name}`;li.dataset.t=k+1;rail.append(li)});
+let group=null;
+slides.forEach((s,k)=>{
+  const t=+s.dataset.t||0,label=t?TOPICS[t-1][0]:"Welcome";
+  if(!group||group.label!==label){group=document.createElement("optgroup");group.label=label;menu.append(group)}
+  const o=document.createElement("option");o.value=k;o.textContent=`${String(k+1).padStart(2,"0")}  ${s.dataset.title||s.querySelector("h1")?.textContent||"Slide"}`;group.append(o);
+});
+
+let i=-1,t=0,playing=true,last=performance.now();
+function go(n){
+  if(slides[i])slides[i].classList.remove("on");
+  i=(n+slides.length)%slides.length;
+  const s=slides[i];void s.offsetWidth;s.classList.add("on");t=0;fitCanvases();
+  const tp=+s.dataset.t||0;
+  $$("li",rail).forEach(li=>{const k=+li.dataset.t;li.classList.toggle("cur",k===tp);li.classList.toggle("done",tp&&k<tp)});
+  stage.style.setProperty("--tc",tp?`var(${TOPICS[tp-1][1]})`:"var(--blue)");
+  $("#count").textContent=`${String(i+1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
+  menu.value=i;
+  history.replaceState(null,"","#"+(i+1));
+}
+function setPlay(p){
+  playing=p;document.body.classList.toggle("paused",!p);
+  $("#playicon").setAttribute("d",p?"M8 5v14M16 5v14":"M7 4.5v15l12-7.5z");
+  $("#play").setAttribute("aria-label",p?"Pause":"Play");$("#play").title=p?"Pause (Space)":"Play (Space)";
+  const st=$("#state");st.textContent=p?"● Playing":"❚❚ Paused";st.classList.toggle("p",!p);
+  if(p)wake();
+}
+function tick(now){
+  const dt=Math.min(.25,(now-last)/1000);last=now;
+  if(playing){t+=dt;if(t>=DUR[i])go(i+1)}
+  fill.style.transform=`scaleX(${Math.min(1,t/DUR[i])})`;
+  requestAnimationFrame(tick);
+}
+$("#prev").onclick=()=>go(i-1);$("#next").onclick=()=>go(i+1);$("#play").onclick=()=>setPlay(!playing);
+$("#full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+menu.onchange=()=>{go(+menu.value);menu.blur()};
+addEventListener("keydown",e=>{
+  if(e.target===menu)return;
+  const k=e.key;
+  if(k===" "||k==="k"){e.preventDefault();setPlay(!playing)}
+  else if(k==="ArrowRight"||k==="PageDown"){go(i+1)}
+  else if(k==="ArrowLeft"||k==="PageUp"){go(i-1)}
+  else if(k==="Home"){go(0)} else if(k==="End"){go(slides.length-1)}
+  else if(k==="f"||k==="F"){$("#full").click()}
+  else if(k==="t"||k==="T"){menu.focus();menu.showPicker?.()}
+});
+// Booth comfort: hide the idle cursor and keep the screen awake while playing.
+let idle;addEventListener("mousemove",()=>{document.body.classList.remove("idle");clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add("idle"),3000)});
+let lock=null;async function wake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>lock=null)}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playing)wake()});
+const start=parseInt(location.hash.slice(1),10);
+go(start>0&&start<=slides.length?start-1:0);setPlay(true);requestAnimationFrame(tick);
+window.__deck={go,setPlay,DUR,get i(){return i}};
+})();
+</script>
+</body>
+</html>
